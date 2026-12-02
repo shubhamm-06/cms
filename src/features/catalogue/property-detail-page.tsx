@@ -25,6 +25,7 @@ import { areaMapQuery, PropertyAreaMap, PropertyMapFrame } from "@/src/features/
 import { PropertyEnquiryCard } from "@/src/features/catalogue/property-enquiry-card";
 import { PropertyGallery } from "@/src/features/catalogue/property-gallery";
 import { PropertyMobileDatePicker } from "@/src/features/catalogue/property-mobile-date-picker";
+import { PropertyTestimonials } from "@/src/features/catalogue/property-testimonials";
 import { PropertyThingsToKnow, type ThingsToKnowBlock } from "@/src/features/catalogue/property-things-to-know";
 import { ShareButton } from "@/src/features/catalogue/share-button";
 import type {
@@ -45,8 +46,8 @@ import { cn } from "@/src/lib/utils/cn";
  * availability, calculates no totals and submits no enquiry.
  *
  * Order: title (with Share), summary line and gallery; then capacity tiles,
- * highlight rows, about, amenities, stay details, things
- * to know and location. The stay card is sticky beside the content on desktop
+ * highlight rows, about, amenities, stay details, guest reviews,
+ * Airbnb listing, things to know and location. The stay card is sticky beside the content on desktop
  * and comes last on mobile, where the sticky enquiry bar handles quick enquiries. Capacity appears once (summary
  * line plus tiles), and nothing an admin entered is dropped: highlights beyond
  * the first four join the amenities, and long lists open in the shared dialog.
@@ -427,6 +428,12 @@ export function PropertyDetailPage({
               </section>
             </div>
           ) : null}
+
+          {/* Static, hand-picked guest reviews; renders nothing when no review fits. */}
+          <div className="max-md:order-4">
+            <Rule />
+            <PropertyTestimonials airbnbListingUrl={property.airbnb_listing_url} property={property} />
+          </div>
 
           {/* Only a valid Airbnb listing link shows this, so no stay implies reviews it lacks. */}
           {property.airbnb_listing_url && isAirbnbListingUrl(property.airbnb_listing_url) ? (
