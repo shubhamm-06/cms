@@ -264,7 +264,13 @@ property_page_mobile_bar
 booking_hero
 goa_stays_page
 corporate_offsite_option
+south_goa_stay_card
+south_goa_hero
+south_goa_help
+south_goa_book_direct
 ```
+
+`south_goa_stay_card` is the `Enquire on WhatsApp` button on a stay card of the noindex `/south-goa-stays` page. It fires `whatsapp_click` (`cta_location`, `destination_type`) and `booking_enquiry` (`page_type: property`, `property_slug` of the stay). No stay name, message text, dates or visitor detail is sent. `south_goa_help` is the `Chat on WhatsApp` button in the `Not sure which stay fits?` strip on the same page. It fires `whatsapp_click` (`cta_location`, `destination_type`) and `booking_enquiry` (`page_type: booking`, so `property_slug` is `none`). The prefilled message carries blank dates and guests for the visitor to fill in; nothing about the visitor is sent through analytics. `south_goa_book_direct` is the `Check availability on WhatsApp` button under `Why Book Your South Goa Stay with Curate My Stay?` on the same page, with the same events and parameters as `south_goa_help` (both use `SouthGoaWhatsAppPillButton`). `south_goa_hero` is the glass `Chat on WhatsApp` button in the page hero, again with the same events, parameters and prefilled message as `south_goa_help`; it is prefixed so it never mixes with the homepage `hero` value. The page's other tracked CTA is the top `south_goa_seasonal_strip` link (`page_type: booking`).
 
 `corporate_offsite_option` is the `Ask about this stay` button on a stay option card of `/corporate-offsite-villas-goa`. It fires `whatsapp_click` and `booking_enquiry` (`page_type: corporate_offsite`); only that `booking_enquiry` also carries `option_id` (`bogmalo`, `panjim` or `villas`). The `Get a quote on WhatsApp` button under `How to book` reuses the hero button's values (`cta_location: corporate_offsite_hero_direct` on `whatsapp_click`, `hero_whatsapp` on `booking_enquiry`) and adds `option_id: how-to-book` to `booking_enquiry`, so only `option_id` separates it from the hero button. GTM action required: add a data layer variable for `option_id` to report on it, and read it only for this `cta_location`, because the data layer keeps the last value.
 

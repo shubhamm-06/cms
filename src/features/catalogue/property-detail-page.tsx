@@ -188,9 +188,12 @@ function HighlightRow({ highlight }: { highlight: string }) {
 
 export function PropertyDetailPage({
   gallery,
+  nearbyStays,
   property,
 }: {
   gallery: PropertyGalleryImage[];
+  /** "More stays nearby", rendered full width after the content grid. Its root sets its own mobile order. */
+  nearbyStays?: React.ReactNode;
   property: PropertyDetail;
 }) {
   const seo = getPropertySeo(property.slug);
@@ -509,6 +512,8 @@ export function PropertyDetailPage({
           <div className="sticky top-24">{enquiryCard}</div>
         </div>
       </div>
+
+      {nearbyStays}
     </div>
   );
 }

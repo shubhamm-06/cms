@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { Figtree } from "next/font/google";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { buildMarketingMetadata, siteOrigin } from "@/app/seo";
 import { PublicFooter } from "@/components/home/public-footer";
 import { GuestHeader } from "@/components/home/guest-header";
 import { PropertyDetailPage } from "@/src/features/catalogue/property-detail-page";
+import { PropertyNearbyStays } from "@/src/features/catalogue/property-nearby-stays";
 import { PropertyMobileEnquiryBar } from "@/src/features/catalogue/property-mobile-enquiry-bar";
 import { PropertyEnquiryProvider } from "@/src/features/catalogue/property-enquiry-context";
 import { loadPublicPropertyDetail } from "@/src/features/catalogue/public-property-detail-data";
@@ -123,7 +125,16 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
             propertySlug={result.property.slug}
             propertyUrl={`${siteOrigin}/property/${result.property.slug}`}
           >
-            <PropertyDetailPage gallery={result.gallery} property={result.property} />
+            <PropertyDetailPage
+              gallery={result.gallery}
+              nearbyStays={
+                // Streams in after the main content, so a slow catalogue read never delays the page.
+                <Suspense fallback={null}>
+                  <PropertyNearbyStays property={result.property} />
+                </Suspense>
+              }
+              property={result.property}
+            />
             <PublicFooter analyticsLocation="property_page" guestPage="property" homeAnchorPrefix="/" propertySlug={result.property.slug} />
             <PropertyMobileEnquiryBar acceptBookingRequests={result.property.accept_booking_requests} airbnbListingUrl={result.property.airbnb_listing_url} />
           </PropertyEnquiryProvider>

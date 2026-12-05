@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import {
   GENERAL,
   REVIEWS_BY_GROUP,
@@ -75,6 +76,15 @@ export function resolveTestimonials(property: TestimonialProperty): Testimonial[
 const starId = "guest-review-star";
 const starPath = "M10 1.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L10 14.9l-5.2 2.7 1-5.8L1.5 7.7l5.9-.9z";
 
+/** The `<use>` target every card's stars point at. Render it once per page that shows cards. */
+export function ReviewStarDefs() {
+  return (
+    <svg aria-hidden="true" className="absolute h-0 w-0">
+      <path d={starPath} id={starId} />
+    </svg>
+  );
+}
+
 function Stars({ rating }: { rating: number }) {
   return (
     <svg
@@ -101,12 +111,24 @@ const toggleLabel =
  * checkbox keeps that height, drops the clamp, shows the remainder and lets the box scroll, so
  * neither the card nor its neighbours move.
  */
-function TestimonialCard({ index, review }: { index: number; review: Testimonial }) {
+export function TestimonialCard({
+  className,
+  footer,
+  index,
+  review,
+}: {
+  /** Overrides the default card size (merged, so a width or height here wins). */
+  className?: string;
+  /** Extra line under the guest name, for pages that show where the stay was. */
+  footer?: ReactNode;
+  index: number;
+  review: Testimonial;
+}) {
   const { preview, rest } = splitReviewPreview(review.text);
   const toggleId = `guest-review-more-${index}`;
 
   return (
-    <figure className="relative flex h-64 w-[18.5rem] shrink-0 snap-start flex-col rounded-2xl border border-public-hairline bg-white p-4 text-sm leading-6 text-public-body [overflow-wrap:anywhere]">
+    <figure className={cn("relative flex h-64 w-[18.5rem] shrink-0 snap-start flex-col rounded-2xl border border-public-hairline bg-white p-4 text-sm leading-6 text-public-body [overflow-wrap:anywhere]", className)}>
       <div className="flex items-center justify-between gap-3">
         <Stars rating={review.rating} />
         <span className="text-[12px] leading-4 text-public-muted">{review.month}</span>
@@ -153,6 +175,7 @@ function TestimonialCard({ index, review }: { index: number; review: Testimonial
           {review.place ? `, ${review.place}` : ""}
         </span>
       </figcaption>
+      {footer}
     </figure>
   );
 }
@@ -186,9 +209,7 @@ export function PropertyTestimonials({
         </div>
         <TestimonialArrows targetId={scrollerId} />
       </div>
-      <svg aria-hidden="true" className="absolute h-0 w-0">
-        <path d={starPath} id={starId} />
-      </svg>
+      <ReviewStarDefs />
 
       <div
         aria-label="Guest reviews"
