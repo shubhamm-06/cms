@@ -122,6 +122,7 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
             key={result.property.slug}
             pricePerNight={result.property.show_price ? result.property.starting_price : null}
             maxGuests={result.property.max_guests}
+            minimumNights={result.property.minimum_nights}
             propertyName={result.property.public_name || "Curated stay"}
             propertySlug={result.property.slug}
             propertyUrl={`${siteOrigin}/property/${result.property.slug}`}

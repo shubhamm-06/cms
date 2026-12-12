@@ -1,11 +1,11 @@
 "use client";
 
-import { getStayQuote } from "@/src/data/property-rates";
+import { getStayQuote, hasRates } from "@/src/data/property-rates";
 import { Phone } from "lucide-react";
 import { FaAirbnb, FaWhatsapp } from "react-icons/fa6";
 import { getPropertyEnquiryCtas } from "@/src/features/catalogue/property-enquiry-cta";
 import { usePropertyEnquiry } from "@/src/features/catalogue/property-enquiry-context";
-import { formatStayRange } from "@/src/features/catalogue/property-enquiry-message";
+import { formatStayRange, meetsMinimumStay } from "@/src/features/catalogue/property-enquiry-message";
 import { STAY_DATES_SECTION_ID } from "@/src/features/catalogue/property-mobile-date-picker";
 import { formatMoney } from "@/src/lib/utils/money";
 import { trackAirbnbClick, trackPhoneClick } from "@/src/lib/analytics";
@@ -32,7 +32,7 @@ export function PropertyMobileEnquiryBar({
   const { airbnbUrl } = getPropertyEnquiryCtas(acceptBookingRequests, airbnbListingUrl);
   const showAirbnb = Boolean(whatsappUrl && airbnbUrl);
   const range = formatStayRange(enquiry.checkIn, enquiry.checkOut);
-  const total = pricePerNight == null ? null : getStayQuote(enquiry.propertySlug, pricePerNight, enquiry.checkIn, enquiry.checkOut)?.total ?? null;
+  const total = pricePerNight == null || !meetsMinimumStay(enquiry.checkIn, enquiry.checkOut, enquiry.minimumNights) ? null : getStayQuote(enquiry.propertySlug, pricePerNight, enquiry.checkIn, enquiry.checkOut)?.total ?? null;
 
   if (!whatsappUrl && !phoneHref) return null;
 
@@ -59,7 +59,7 @@ export function PropertyMobileEnquiryBar({
               {range ? (
                 <>
                   {total != null ? (
-                    <span className="block whitespace-nowrap text-[15px] font-semibold leading-5 text-public-ink underline underline-offset-4">{formatMoney(total)}</span>
+                    <span className="block whitespace-nowrap text-[15px] font-semibold leading-5 text-public-ink underline underline-offset-4">{hasRates(enquiry.propertySlug) && <span className="text-[11px] font-medium">Approx. </span>}{formatMoney(total)}</span>
                   ) : (
                     <span className="block truncate text-[15px] font-semibold text-public-ink underline underline-offset-4">{range}</span>
                   )}

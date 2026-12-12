@@ -19,6 +19,21 @@ export type PropertySeo = {
   };
 };
 
+export const quickFacts: Record<string, PropertySeo["quickFacts"]> = {
+  "3bhk-private-pool-villa-socorro-north-goa": [
+    { label: "Best for", value: "Families and small groups" },
+    { label: "Guests", value: "Up to 8" },
+    { label: "Layout", value: "3.5 BHK, 3.5 bathrooms, about 2,800 sq ft" },
+    { label: "Pool", value: "Private swimming pool" },
+    { label: "Outdoors", value: "Alfresco deck, landscaped garden, hill views" },
+    { label: "Beach", value: "Calangute Beach, about 28 min by car" },
+    { label: "Airport", value: "Mopa (GOX) about 34 min, Dabolim (GOI) about 40 min" },
+    { label: "Parking", value: "Covered parking" },
+    { label: "Power backup", value: "Inverter" },
+    { label: "Check-in / out", value: "2:00 PM / 11:00 AM" },
+  ],
+};
+
 export const propertySeo: Record<string, PropertySeo> = {
   "3bhk-villa-varca-pool-south-goa": {
     title: "3 BHK Villa in Varca, South Goa with Pool | CurateMyStay",

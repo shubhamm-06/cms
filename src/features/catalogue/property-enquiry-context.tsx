@@ -7,6 +7,7 @@ import { getPublicWhatsAppUrl } from "@/src/lib/public-whatsapp";
 
 type StayEnquiry = {
   propertySlug: string;
+  minimumNights: number | null;
   checkIn: string;
   checkOut: string;
   guestCount: number;
@@ -20,24 +21,25 @@ type StayEnquiry = {
 
 const EnquiryContext = createContext<StayEnquiry | null>(null);
 
-export function PropertyEnquiryProvider({ children, maxGuests, propertyName, propertyUrl, propertySlug, pricePerNight }: {
+export function PropertyEnquiryProvider({ children, maxGuests, propertyName, propertyUrl, propertySlug, pricePerNight, minimumNights }: {
   children: ReactNode;
   maxGuests: number | null;
   propertyName: string;
   propertyUrl: string;
   propertySlug: string;
   pricePerNight: number | null;
+  minimumNights: number | null;
 }) {
   const [checkIn, setCheckIn] = useState("");
   const [checkOut, setCheckOut] = useState("");
   const [guestCount, setGuestCount] = useState(Math.min(2, maxGuests && maxGuests > 0 ? maxGuests : 10));
   const [attempted, setAttempted] = useState(false);
-  const error = attempted ? validateStayDates(checkIn, checkOut) : null;
-  const whatsappUrl = getPublicWhatsAppUrl(buildStayEnquiryMessage({ checkIn, checkOut, guestCount, propertyName, propertyUrl, propertySlug, pricePerNight }));
+  const error = attempted ? validateStayDates(checkIn, checkOut, undefined, minimumNights) : null;
+  const whatsappUrl = getPublicWhatsAppUrl(buildStayEnquiryMessage({ checkIn, checkOut, guestCount, propertyName, propertyUrl, propertySlug, pricePerNight, minimumNights }));
 
   function handleWhatsAppClick(event: MouseEvent<HTMLAnchorElement>, location: string) {
     const ctaLocation = location === "property_page_enquiry_card" ? "stay_card" : location === "property_page_mobile_bar" ? "sticky_bar" : location === "property_page_direct_booking" ? "better_rate_cta" : null;
-    const validation = validateStayDates(checkIn, checkOut, toDateInputValue(new Date()));
+    const validation = validateStayDates(checkIn, checkOut, toDateInputValue(new Date()), minimumNights);
     if (validation) {
       event.preventDefault();
       setAttempted(true);
@@ -57,7 +59,7 @@ export function PropertyEnquiryProvider({ children, maxGuests, propertyName, pro
   }
 
   return (
-    <EnquiryContext.Provider value={{ propertySlug, checkIn, checkOut, guestCount, error, setCheckIn, setCheckOut, setGuestCount, whatsappUrl, handleWhatsAppClick }}>
+    <EnquiryContext.Provider value={{ propertySlug, minimumNights, checkIn, checkOut, guestCount, error, setCheckIn, setCheckOut, setGuestCount, whatsappUrl, handleWhatsAppClick }}>
       {children}
     </EnquiryContext.Provider>
   );

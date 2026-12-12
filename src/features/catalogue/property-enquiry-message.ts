@@ -18,7 +18,7 @@ export function addOneDay(value: string) {
   return toDateInputValue(date);
 }
 
-export function validateStayDates(checkIn: string, checkOut: string, today = toDateInputValue(new Date())) {
+export function validateStayDates(checkIn: string, checkOut: string, today = toDateInputValue(new Date()), minimumNights: number | null = null) {
   if (!checkIn || !checkOut) {
     return { field: !checkIn ? "check-in" : "check-out", message: "Select check-in and check-out dates to ask about this stay." } as const;
   }
@@ -26,6 +26,7 @@ export function validateStayDates(checkIn: string, checkOut: string, today = toD
   if (!parseDateInputValue(checkOut)) return { field: "check-out", message: "Select a valid check-out date." } as const;
   if (checkIn < today) return { field: "check-in", message: "Check-in cannot be in the past." } as const;
   if (checkOut <= checkIn) return { field: "check-out", message: "Check-out must be after check-in." } as const;
+  if (!meetsMinimumStay(checkIn, checkOut, minimumNights)) return { field: "check-out", message: `Minimum ${minimumNights} ${minimumNights === 1 ? "night" : "nights"}.` } as const;
   return null;
 }
 
@@ -34,6 +35,17 @@ export function countNights(checkIn: string, checkOut: string) {
   if (!parseDateInputValue(checkIn) || !parseDateInputValue(checkOut)) return null;
   const nights = Math.round((Date.parse(checkOut) - Date.parse(checkIn)) / 86400000);
   return nights > 0 ? nights : null;
+}
+
+export function meetsMinimumStay(checkIn: string, checkOut: string, minimumNights: number | null) {
+  const nights = countNights(checkIn, checkOut);
+  return nights != null && nights >= (minimumNights ?? 1);
+}
+
+/** A later date can be a check-out only when it meets the configured minimum. */
+export function isCheckoutTooSoon(checkIn: string, checkOut: string, minimumNights: number | null) {
+  const nights = countNights(checkIn, checkOut);
+  return nights != null && minimumNights != null && nights < minimumNights;
 }
 
 /** Estimated room-only total for a complete stay. */
@@ -65,6 +77,7 @@ export function buildStayEnquiryMessage({
   propertyUrl,
   propertySlug,
   pricePerNight,
+  minimumNights = null,
 }: {
   checkIn: string;
   checkOut: string;
@@ -73,12 +86,13 @@ export function buildStayEnquiryMessage({
   propertyUrl: string;
   propertySlug?: string;
   pricePerNight?: number | null;
+  minimumNights?: number | null;
 }) {
-  if (!parseDateInputValue(checkIn) || !parseDateInputValue(checkOut)) {
+  if (!parseDateInputValue(checkIn) || !parseDateInputValue(checkOut) || (minimumNights != null && !meetsMinimumStay(checkIn, checkOut, minimumNights))) {
     return `Hi, I'd like to ask about ${propertyName}.\n\nProperty: ${propertyUrl}`;
   }
   const nights = countNights(checkIn, checkOut) ?? 0;
   const quote = propertySlug && hasRates(propertySlug) && pricePerNight != null ? getStayQuote(propertySlug, pricePerNight, checkIn, checkOut) : null;
-  const estimate = quote ? ` Estimated total: ${new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(quote.total)}.` : "";
+  const estimate = quote ? ` Estimated total: approx. ${new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(quote.total)}.` : "";
   return `Hi, I'd like to ask about ${propertyName}. Check-in: ${formatEnquiryDate(checkIn)}, Check-out: ${formatEnquiryDate(checkOut)} (${nights} ${nights === 1 ? "night" : "nights"}), Guests: ${guestCount}.${estimate}\n\nProperty: ${propertyUrl}`;
 }

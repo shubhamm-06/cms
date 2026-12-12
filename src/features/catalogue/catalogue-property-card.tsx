@@ -4,6 +4,7 @@ import { ArrowRight, Bath, BedDouble, Footprints, House, Users, Waves } from "lu
 import type { CatalogueProperty } from "@/src/features/catalogue/public-catalogue-data";
 import { CardImageCarousel } from "@/src/features/catalogue/card-image-carousel";
 import { FromPrice } from "@/src/features/catalogue/property-from-price";
+import { hasRates } from "@/src/data/property-rates";
 import { getPropertyImageUrl } from "@/src/lib/utils/property-image-url";
 
 function locationLine(property: CatalogueProperty) {
@@ -139,7 +140,7 @@ export function CataloguePropertyCard({ property }: { property: CataloguePropert
             {showPrice && property.starting_price != null ? (
               <>
                 <div className="text-[17px] font-extrabold leading-tight tracking-[-0.01em] text-[#222222]">
-                  From <FromPrice base={property.starting_price} slug={property.slug} />
+                  From {hasRates(property.slug) && "approx. "}<FromPrice base={property.starting_price} slug={property.slug} />
                 </div>
                 <div className="text-[12.5px] leading-5 text-[#717171]">per night</div>
               </>

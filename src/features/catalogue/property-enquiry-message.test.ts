@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { addOneDay, buildStayEnquiryMessage, countNights, getStayTotal, formatStayRange, parseDateInputValue, validateStayDates } from "./property-enquiry-message.ts";
+import { addOneDay, buildStayEnquiryMessage, countNights, getStayTotal, formatStayRange, isCheckoutTooSoon, meetsMinimumStay, parseDateInputValue, validateStayDates } from "./property-enquiry-message.ts";
 
 const today = "2026-10-13";
 
@@ -67,8 +67,24 @@ test("stay total counts only complete nights", () => {
 
 test("rated enquiries include the estimate only when the price is visible", () => {
   const args = { checkIn: "2026-12-30", checkOut: "2027-01-02", guestCount: 2, propertyName: "Villa", propertyUrl: "https://x/p", propertySlug: "3bhk-private-pool-villa-socorro-north-goa", pricePerNight: 15000 };
-  assert.match(buildStayEnquiryMessage(args), /Estimated total: ₹1,00,000\./);
+  assert.match(buildStayEnquiryMessage(args), /Estimated total: approx\. ₹1,00,000\./);
   assert.doesNotMatch(buildStayEnquiryMessage({ ...args, pricePerNight: null }), /Estimated total/);
   assert.doesNotMatch(buildStayEnquiryMessage({ ...args, propertySlug: "other" }), /Estimated total/);
   assert.doesNotMatch(buildStayEnquiryMessage({ ...args, checkOut: "" }), /Estimated total/);
+});
+
+test("minimum nights disable short check-outs and prevent prefilled stays", () => {
+  const checkIn = "2026-12-12";
+  assert.equal(isCheckoutTooSoon(checkIn, "2026-12-13", 2), true);
+  assert.equal(isCheckoutTooSoon(checkIn, "2026-12-14", 2), false);
+  assert.equal(isCheckoutTooSoon(checkIn, "2026-12-13", null), false);
+  assert.equal(isCheckoutTooSoon(checkIn, "2026-12-11", 2), false);
+  assert.equal(meetsMinimumStay(checkIn, "2026-12-13", 2), false);
+  assert.equal(validateStayDates(checkIn, "2026-12-13", checkIn, 2)?.message, "Minimum 2 nights.");
+  assert.equal(validateStayDates(checkIn, "2026-12-14", checkIn, 2), null);
+  assert.equal(validateStayDates(checkIn, "2026-12-13", checkIn, null), null);
+  const args = { checkIn, checkOut: "2026-12-13", guestCount: 2, propertyName: "Villa", propertyUrl: "https://x/p", propertySlug: "3bhk-private-pool-villa-socorro-north-goa", pricePerNight: 15000, minimumNights: 2 };
+  assert.doesNotMatch(buildStayEnquiryMessage(args), /Check-in:|Estimated total/);
+  assert.match(buildStayEnquiryMessage({ ...args, checkOut: "2026-12-14" }), /Estimated total: approx\. ₹24,000\./);
+  assert.match(buildStayEnquiryMessage({ ...args, checkOut: "2027-01-03" }), /Estimated total: approx\. ₹4,21,000\./);
 });

@@ -33,7 +33,7 @@ import type {
   PropertyGalleryImage,
 } from "@/src/features/catalogue/public-property-detail-data";
 import { extractIframeSrc, safeHttpUrl } from "@/src/lib/maps";
-import { getPropertySeo } from "@/src/lib/property-seo";
+import { getPropertySeo, quickFacts } from "@/src/lib/property-seo";
 import { isAirbnbListingUrl } from "@/src/lib/validators/properties";
 import { cn } from "@/src/lib/utils/cn";
 
@@ -196,6 +196,7 @@ export function PropertyDetailPage({
   property: PropertyDetail;
 }) {
   const seo = getPropertySeo(property.slug);
+  const facts = seo?.quickFacts ?? (property.slug && Object.hasOwn(quickFacts, property.slug) ? quickFacts[property.slug] : undefined);
   const name = property.public_name || "Curated stay";
   const pool = poolLabel(property.pool_type);
   const highlights = cleanList(property.property_highlights);
@@ -337,10 +338,10 @@ export function PropertyDetailPage({
             </div>
           ) : null}
 
-          {hasDescription ? (
+          {hasDescription || facts ? (
             <div className="max-md:order-2">
               <Rule />
-              <PropertyAbout
+              {hasDescription && <PropertyAbout
                 heading={
                   property.public_property_type
                     ? `About this ${property.public_property_type.toLowerCase()}`
@@ -351,31 +352,29 @@ export function PropertyDetailPage({
                   property.full_description?.trim() || null,
                 ].filter((text): text is string => Boolean(text))}
                 tagline={showTagline ? property.tagline : null}
-              />
-              {seo ? (
-                <>
-                  <section aria-labelledby="property-quick-facts" className="mt-5 rounded-[14px] border border-public-hairline p-4 sm:p-5">
-                    <h3 className="mb-4 text-[17px] font-semibold leading-6 text-public-ink" id="property-quick-facts">Quick facts</h3>
-                    <dl className="grid grid-cols-1 gap-x-6 gap-y-4 md:grid-cols-2">
-                      {seo.quickFacts.map(({ label, value }) => (
-                        <div className="min-w-0" key={label}>
-                          <dt className="text-[13px] font-semibold leading-5 text-public-muted">{label}</dt>
-                          <dd className="mt-1 text-[14.5px] leading-6 text-public-body [overflow-wrap:anywhere]">{value}</dd>
-                        </div>
-                      ))}
-                    </dl>
-                  </section>
-                  {seo.related ? (
-                    <p className="mt-4 text-[14.5px] leading-6 text-public-body">
-                      <Link
-                        className="rounded-sm font-medium underline underline-offset-4 outline-none hover:text-public-coral-hover focus-visible:ring-2 focus-visible:ring-public-coral focus-visible:ring-offset-2"
-                        href={`/property/${seo.related.slug}`}
-                      >
-                        {seo.related.text}
-                      </Link>
-                    </p>
-                  ) : null}
-                </>
+              />}
+              {facts ? (
+                <section aria-labelledby="property-quick-facts" className="mt-5 rounded-[14px] border border-public-hairline p-4 sm:p-5">
+                  <h3 className="mb-4 text-[17px] font-semibold leading-6 text-public-ink" id="property-quick-facts">Quick facts</h3>
+                  <dl className="grid grid-cols-1 gap-x-6 gap-y-4 md:grid-cols-2">
+                    {facts.map(({ label, value }) => (
+                      <div className="min-w-0" key={label}>
+                        <dt className="text-[13px] font-semibold leading-5 text-public-muted">{label}</dt>
+                        <dd className="mt-1 text-[14.5px] leading-6 text-public-body [overflow-wrap:anywhere]">{value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </section>
+              ) : null}
+              {seo?.related ? (
+                <p className="mt-4 text-[14.5px] leading-6 text-public-body">
+                  <Link
+                    className="rounded-sm font-medium underline underline-offset-4 outline-none hover:text-public-coral-hover focus-visible:ring-2 focus-visible:ring-public-coral focus-visible:ring-offset-2"
+                    href={`/property/${seo.related.slug}`}
+                  >
+                    {seo.related.text}
+                  </Link>
+                </p>
               ) : null}
             </div>
           ) : null}

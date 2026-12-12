@@ -3,7 +3,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useState, useSyncExternalStore } from "react";
 import { usePropertyEnquiry } from "@/src/features/catalogue/property-enquiry-context";
-import { countNights, parseDateInputValue, toDateInputValue } from "@/src/features/catalogue/property-enquiry-message";
+import { countNights, isCheckoutTooSoon, parseDateInputValue, toDateInputValue } from "@/src/features/catalogue/property-enquiry-message";
 import { cn } from "@/src/lib/utils/cn";
 
 const weekdays = ["S", "M", "T", "W", "T", "F", "S"];
@@ -36,7 +36,7 @@ function longDate(value: string) {
 }
 
 export function PropertyStayCalendar({ onComplete, headingId }: { onComplete?: () => void; headingId?: string }) {
-  const { checkIn, checkOut, setCheckIn, setCheckOut } = usePropertyEnquiry();
+  const { checkIn, checkOut, minimumNights, setCheckIn, setCheckOut } = usePropertyEnquiry();
   const today = useToday();
   const [monthOffset, setMonthOffset] = useState(() => {
     const start = parseDateInputValue(checkIn);
@@ -49,6 +49,7 @@ export function PropertyStayCalendar({ onComplete, headingId }: { onComplete?: (
   const heading = !checkIn ? "Select check-in date" : !checkOut ? "Select check-out date" : nights ? `${nights} ${nights === 1 ? "night" : "nights"}` : "Select your dates";
   const subline = checkIn && checkOut ? `${longDate(checkIn)} to ${longDate(checkOut)}` : checkIn ? `Check-in ${longDate(checkIn)}` : "Add your travel dates to ask about availability";
   function pick(day: string) {
+    if (checkIn && !checkOut && isCheckoutTooSoon(checkIn, day, minimumNights)) return;
     if (!checkIn || checkOut || day <= checkIn) { setCheckIn(day); setCheckOut(""); return; }
     setCheckOut(day);
     onComplete?.();
@@ -56,6 +57,7 @@ export function PropertyStayCalendar({ onComplete, headingId }: { onComplete?: (
   return <>
     <h2 id={headingId} className="text-[21px] font-bold leading-tight tracking-[-0.01em] text-public-ink">{heading}</h2>
     <p className="mt-1 text-[14.5px] text-public-muted">{subline}</p>
+    {minimumNights != null && minimumNights > 0 && <p className="mt-1 text-[13px] text-public-muted">Minimum {minimumNights} {minimumNights === 1 ? "night" : "nights"}</p>}
           <div className="mt-5" data-stay-focus tabIndex={-1}>
             <div className="mb-3 flex items-center justify-between">
               <button
@@ -94,6 +96,7 @@ export function PropertyStayCalendar({ onComplete, headingId }: { onComplete?: (
                 ? monthCells(first).map((day, index) => {
                     if (!day) return <span key={`blank-${index}`} />;
                     const past = day < today;
+                    const unavailable = past || Boolean(checkIn && !checkOut && isCheckoutTooSoon(checkIn, day, minimumNights));
                     const isStart = day === checkIn;
                     const isEnd = day === checkOut;
                     const inRange = Boolean(checkIn && checkOut && day > checkIn && day < checkOut);
@@ -102,14 +105,14 @@ export function PropertyStayCalendar({ onComplete, headingId }: { onComplete?: (
                     return (
                       <div className={cn("flex h-11 items-center justify-center", inRange && "bg-public-coral-soft", isStart && checkOut && "rounded-l-full bg-public-coral-soft", isEnd && "rounded-r-full bg-public-coral-soft")} key={day}>
                         <button
-                          aria-label={`${label}${isStart ? ", check-in" : isEnd ? ", check-out" : ""}${past ? ", unavailable" : ""}`}
+                          aria-label={`${label}${isStart ? ", check-in" : isEnd ? ", check-out" : ""}${unavailable ? ", unavailable" : ""}`}
                           aria-pressed={isStart || isEnd}
                           className={cn(
                             "inline-flex h-11 w-11 items-center justify-center rounded-full text-[14.5px] tabular-nums outline-none focus-visible:ring-2 focus-visible:ring-public-coral",
-                            past ? "cursor-default text-public-faint line-through" : "text-public-ink hover:border hover:border-public-ink",
+                            unavailable ? "cursor-default text-public-faint line-through" : "text-public-ink hover:border hover:border-public-ink",
                             (isStart || isEnd) && "bg-public-coral font-semibold text-white hover:border-0",
                           )}
-                          disabled={past}
+                          disabled={unavailable}
                           onClick={() => pick(day)}
                           type="button"
                         >
