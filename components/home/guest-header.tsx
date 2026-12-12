@@ -7,7 +7,7 @@ import { FaWhatsapp } from "react-icons/fa6";
 import { HeaderLogo } from "@/components/home/public-header";
 import { ShowMoreDialog } from "@/components/ui/show-more-dialog";
 import { buildGuestHeaderWhatsAppMessage } from "@/src/features/catalogue/guest-whatsapp-message";
-import { trackBookingEnquiry, trackWhatsAppClick } from "@/src/lib/analytics";
+import { trackBookingEnquiry, trackPhoneClick, trackWhatsAppClick } from "@/src/lib/analytics";
 import { getPublicPhoneDisplay, getPublicPhoneUrl, getPublicWhatsAppUrl } from "@/src/lib/public-whatsapp";
 
 /**
@@ -77,6 +77,7 @@ export function GuestHeader({ page, propertyName, propertySlug }: GuestHeaderPro
               aria-label={`Call ${displayPhoneNumber}`}
               className={`inline-flex h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-xl text-sm font-medium transition-colors hover:bg-public-hover lg:px-3 ${focusRing}`}
               href={phoneHref}
+              onClick={() => trackPhoneClick("guest_header")}
             >
               <Phone aria-hidden="true" className="h-[18px] w-[18px] shrink-0" />
               <span className="hidden whitespace-nowrap lg:inline">{displayPhoneNumber}</span>

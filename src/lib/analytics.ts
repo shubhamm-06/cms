@@ -28,6 +28,13 @@ export function trackWhatsAppClick(ctaLocation: string) {
   });
 }
 
+export function trackPhoneClick(ctaLocation: string) {
+  trackDataLayerEvent("phone_click", {
+    cta_location: ctaLocation,
+    destination_type: "phone",
+  });
+}
+
 export function trackBookingEnquiry(
   ctaLocation: string,
   pageType: "booking" | "goa_villa_stays" | "corporate_offsite" | "property",

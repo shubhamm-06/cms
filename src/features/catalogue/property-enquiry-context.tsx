@@ -35,8 +35,6 @@ export function PropertyEnquiryProvider({ children, maxGuests, propertyName, pro
 
   function handleWhatsAppClick(event: MouseEvent<HTMLAnchorElement>, location: string) {
     const ctaLocation = location === "property_page_enquiry_card" ? "stay_card" : location === "property_page_mobile_bar" ? "sticky_bar" : location === "property_page_direct_booking" ? "better_rate_cta" : null;
-    if (ctaLocation) trackBookingEnquiry(ctaLocation, "property", propertySlug);
-
     const validation = validateStayDates(checkIn, checkOut, toDateInputValue(new Date()));
     if (validation) {
       event.preventDefault();
@@ -52,6 +50,7 @@ export function PropertyEnquiryProvider({ children, maxGuests, propertyName, pro
       if (target instanceof HTMLButtonElement) target.click();
       return;
     }
+    if (ctaLocation) trackBookingEnquiry(ctaLocation, "property", propertySlug);
     trackWhatsAppClick(location);
   }
 

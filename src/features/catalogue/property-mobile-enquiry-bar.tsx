@@ -7,7 +7,7 @@ import { usePropertyEnquiry } from "@/src/features/catalogue/property-enquiry-co
 import { formatStayRange, getStayTotal } from "@/src/features/catalogue/property-enquiry-message";
 import { STAY_DATES_SECTION_ID } from "@/src/features/catalogue/property-mobile-date-picker";
 import { formatMoney } from "@/src/lib/utils/money";
-import { trackAirbnbClick } from "@/src/lib/analytics";
+import { trackAirbnbClick, trackPhoneClick } from "@/src/lib/analytics";
 import { getPublicPhoneUrl } from "@/src/lib/public-whatsapp";
 
 /**
@@ -122,6 +122,7 @@ export function PropertyMobileEnquiryBar({
               aria-label="Call us"
               className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-public-control bg-white outline-none transition-colors hover:bg-public-hover focus-visible:ring-2 focus-visible:ring-public-coral focus-visible:ring-offset-2"
               href={phoneHref}
+              onClick={() => trackPhoneClick("property_page_mobile_bar")}
             >
               <span className="text-public-ink">
                 <Phone aria-hidden="true" className="h-5 w-5" />

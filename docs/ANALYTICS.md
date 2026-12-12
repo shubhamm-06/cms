@@ -38,20 +38,9 @@ Homepage funnel events are being pushed to window.dataLayer.
 calendar_click was fully tested through GTM Preview and sent successfully to GA4. The homepage now keeps this event name while opening Calendly in an on-site popup.
 ```
 
-### Pending Final Action
+### Current Configuration
 
-The current GTM workspace includes the public funnel event setup and was tested in Preview.
-
-Publish the workspace version before treating funnel-event tracking as live:
-
-```txt
-Version name: Public funnel event tracking
-
-Description:
-Added GA4 tracking for calendar, WhatsApp, forecast funnel, pitch-deck readiness and PDF downloads with safe CTA context parameters.
-```
-
-After publishing, mark `generate_lead` as a GA4 key event.
+The public funnel events are configured in GTM. `phone_click` is a GA4 key event; the Google Ads website phone-call conversion is Secondary.
 
 ---
 
@@ -71,7 +60,7 @@ Google Analytics 4
 
 The application does not load GA4 directly.
 
-GTM controls GA4 delivery and will also be the central place for future Meta Pixel, LinkedIn Insight Tag, Microsoft Clarity, Google Ads, and consent configuration.
+GTM controls GA4 delivery and will also be the central place for Google Ads and future Meta Pixel, LinkedIn Insight Tag, Microsoft Clarity, and consent configuration.
 
 ---
 
@@ -222,6 +211,7 @@ Analytics measures anonymous behavior only.
 | ----------------------- | ------------------------------------------------------------------- | ---------------------------------- | ----------------------------- |
 | `calendar_click`        | Visitor clicks a Calendly booking CTA                               | `cta_location`, `destination_type` | Appointment intent            |
 | `whatsapp_click`        | Visitor clicks a public WhatsApp CTA, including the shared floating icon | `cta_location`, `destination_type` | Conversation intent           |
+| `phone_click`           | Visitor clicks a public phone link | `cta_location`, `destination_type` | Phone call intent |
 | `airbnb_click`          | Visitor clicks `See Airbnb reviews` / `Airbnb reviews` on a property page that has a valid Airbnb listing link | `cta_location`, `destination_type` | Credibility check (a guest opening the Airbnb listing to read reviews); WhatsApp is the only booking CTA |
 | `forecast_form_open`    | Visitor clicks an existing CTA that takes them to the forecast form | `cta_location`, `form_name`        | Forecast interest             |
 | `forecast_form_started` | First forecast form interaction per page view                       | `form_name`, `form_step`           | Serious form engagement       |
@@ -234,7 +224,7 @@ Analytics measures anonymous behavior only.
 ### Current Shared Parameter Values
 
 ```txt
-destination_type = calendly | whatsapp | airbnb
+destination_type = calendly | whatsapp | airbnb | phone
 form_name = owner_forecast
 lead_type = pitch_deck_forecast
 asset_type = pitch_deck_pdf
@@ -258,6 +248,7 @@ investment_accordion
 footer_cta
 footer
 floating_whatsapp
+guest_header
 property_page_enquiry_card
 property_page_managed_by
 property_page_mobile_bar
@@ -274,11 +265,19 @@ south_goa_book_direct
 
 `corporate_offsite_option` is the `Ask about this stay` button on a stay option card of `/corporate-offsite-villas-goa`. It fires `whatsapp_click` and `booking_enquiry` (`page_type: corporate_offsite`); only that `booking_enquiry` also carries `option_id` (`bogmalo`, `panjim` or `villas`). The `Get a quote on WhatsApp` button under `How to book` reuses the hero button's values (`cta_location: corporate_offsite_hero_direct` on `whatsapp_click`, `hero_whatsapp` on `booking_enquiry`) and adds `option_id: how-to-book` to `booking_enquiry`, so only `option_id` separates it from the hero button. GTM action required: add a data layer variable for `option_id` to report on it, and read it only for this `cta_location`, because the data layer keeps the last value.
 
+### Property enquiry validation
+
+On `/property/[slug]`, the stay card, sticky bar and direct booking enquiry handler emit `booking_enquiry` and `whatsapp_click` only after check-in and check-out dates pass validation. Invalid attempts emit neither event.
+
+### `phone_click`
+
+`trackPhoneClick(ctaLocation)` sends only `cta_location` and `destination_type: "phone"`; it sends no phone number or other personal data. The values are `property_page_enquiry_card` for the stay card, `property_page_mobile_bar` for the sticky bar, `guest_header` for the guest header, and `header` for the public header, including its mobile menu. Phone clicks do not emit `booking_enquiry` or `whatsapp_click`.
+
 ### `airbnb_click`
 
 Fired by `trackAirbnbClick(ctaLocation)` in `src/lib/analytics.ts` when a visitor clicks the secondary `See Airbnb reviews` link on `/property/[slug]`. It appears only for a property with `accept_booking_requests` true and a valid `airbnb_listing_url` (`isAirbnbListingUrl`), decided by `getPropertyEnquiryCtas()` in `src/features/catalogue/property-enquiry-cta.ts`. Parameters are exactly `cta_location` (`property_page_enquiry_card` on the stay card from `lg`, `property_page_mobile_bar` on the sticky bar below `lg`) and `destination_type: "airbnb"`. No listing URL, property name, dates or guest count is sent. The link opens in a new tab and needs no dates, so the event fires on every click, unlike `whatsapp_click`, which fires only after valid dates.
 
-**GTM action required:** the trigger `TR - CMS - Public Funnel Events` matches events by regex, so `airbnb_click` is ignored until it is added to the regex shown in section 2 (it is already in the regex above). The GA4 event tag already forwards `{{Event}}`, and `cta_location` / `destination_type` already have data layer variables, so no new variable is needed. Verify in GTM Preview before publishing.
+The funnel trigger includes `airbnb_click`; the GA4 event tag forwards `{{Event}}` and the existing `cta_location` and `destination_type` variables.
 
 ### Example Event Payload
 
@@ -323,8 +322,14 @@ Trigger firing condition: All Custom Events
 Event regex:
 
 ```txt
-^(calendar_click|whatsapp_click|airbnb_click|forecast_form_open|forecast_form_started|generate_lead|pitch_deck_ready|pitch_deck_download|login_cta_click|signup_cta_click)$
+^(calendar_click|whatsapp_click|airbnb_click|phone_click|forecast_form_open|forecast_form_started|generate_lead|pitch_deck_ready|pitch_deck_download|login_cta_click|signup_cta_click)$
 ```
+
+---
+
+### Guest phone conversion trigger
+
+GTM trigger `TR - Phone Click (guest)` matches event `phone_click` when `cta_location` matches `^(property_page_enquiry_card|property_page_mobile_bar|guest_header)$`, and fires `Google Ads - Phone Call Click (Website)`. Public owner-page header calls (`header`) are deliberately excluded. The Google Ads call conversion is Secondary.
 
 ---
 
@@ -346,6 +351,7 @@ Examples:
 calendar_click
 whatsapp_click
 airbnb_click
+phone_click
 generate_lead
 pitch_deck_download
 ```
@@ -463,7 +469,7 @@ All public booking CTAs use the shared on-page Calendly popup with `https://cale
 
 ### Primary Key Event
 
-After GTM funnel tracking is published and `generate_lead` appears in GA4:
+When `generate_lead` appears in GA4:
 
 ```txt
 GA4 Admin
@@ -473,6 +479,8 @@ GA4 Admin
 ```
 
 Use `generate_lead` as the main conversion for paid campaign optimisation.
+
+`phone_click` is also a GA4 key event. Its Google Ads call conversion is Secondary.
 
 ### Secondary Engagement Signals
 
@@ -544,7 +552,7 @@ For Google Ads:
 
 ```txt
 Use Google Ads auto-tagging.
-Link Google Ads with GA4.
+Google Ads is linked with GA4.
 Import generate_lead as the primary conversion after it is active and verified.
 ```
 
@@ -559,7 +567,6 @@ Do not claim lead-level attribution is stored in Supabase until this is implemen
 ## Planned but Not Yet Configured
 
 ```txt
-Google Ads linking and conversion import
 Google Search Console setup and GA4 linking
 Microsoft Clarity
 Meta Pixel

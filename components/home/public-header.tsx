@@ -23,7 +23,7 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { openCalendlyPopup } from "@/components/home/calendly-popup";
-import { trackDataLayerEvent } from "@/src/lib/analytics";
+import { trackDataLayerEvent, trackPhoneClick } from "@/src/lib/analytics";
 import { getPublicPhoneDisplay, getPublicPhoneUrl } from "@/src/lib/public-whatsapp";
 
 type PublicHeaderProps = {
@@ -101,7 +101,7 @@ function trackCalendarClick(ctaLocation: string) {
   openCalendlyPopup();
 }
 
-/** Same configured number as the WhatsApp and property-enquiry call links. */
+/** Shared public call number. */
 const phoneHref = getPublicPhoneUrl();
 const displayPhoneNumber = getPublicPhoneDisplay();
 
@@ -121,6 +121,7 @@ function PhoneNavLink({ display }: { display: string }) {
     <a
       className={`group min-h-11 shrink-0 items-center justify-center rounded-xl px-2.5 py-2.5 whitespace-nowrap outline-none transition-all duration-150 hover:bg-[#f7f7f7] focus-visible:ring-2 focus-visible:ring-[#ff5a5f] focus-visible:ring-offset-2 xl:px-3 ${display}`}
       href={phoneHref}
+      onClick={() => trackPhoneClick("header")}
     >
       <span className="inline-flex items-center gap-2 text-sm font-medium leading-[1.2] tracking-[-0.01em] text-[#222222] transition-colors group-hover:text-[#d63e43]">
         <Phone aria-hidden="true" className="h-[18px] w-[18px] shrink-0 stroke-[2]" />
@@ -368,7 +369,7 @@ export function PublicHeader({ analyticsLocation }: PublicHeaderProps = {}) {
                   <a
                     className="group flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[#dddddd] bg-white px-3 whitespace-nowrap outline-none transition hover:border-[#ffb1b3] hover:bg-[#fff8f8] focus-visible:ring-2 focus-visible:ring-[#ff5a5f] focus-visible:ring-offset-2 sm:col-span-2 md:hidden"
                     href={phoneHref}
-                    onClick={() => setMenuOpen(false)}
+                    onClick={() => { trackPhoneClick("header"); setMenuOpen(false); }}
                   >
                     <span className="inline-flex items-center gap-2 text-[15px] font-semibold leading-6 tracking-[-0.01em] text-[#332c28] transition-colors group-hover:text-[#d63e43]">
                       <Phone aria-hidden="true" className="h-[18px] w-[18px] shrink-0 stroke-[2]" />

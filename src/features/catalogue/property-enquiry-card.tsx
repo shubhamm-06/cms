@@ -8,7 +8,7 @@ import { getPropertyEnquiryCtas } from "@/src/features/catalogue/property-enquir
 import { parseDateInputValue } from "@/src/features/catalogue/property-enquiry-message";
 import { PropertyStayCalendar } from "@/src/features/catalogue/property-stay-calendar";
 import { StayPrice } from "@/src/features/catalogue/property-stay-price";
-import { trackAirbnbClick } from "@/src/lib/analytics";
+import { trackAirbnbClick, trackPhoneClick } from "@/src/lib/analytics";
 import { getPublicPhoneUrl } from "@/src/lib/public-whatsapp";
 
 /**
@@ -226,6 +226,7 @@ export function PropertyEnquiryCard({
               <a
                 className="inline-flex min-h-[52px] w-full items-center justify-center rounded-xl border border-public-control bg-white px-6 py-3 text-center outline-none transition duration-150 hover:bg-public-hover focus-visible:ring-2 focus-visible:ring-public-coral focus-visible:ring-offset-2 active:scale-[0.99]"
                 href={phoneHref}
+                onClick={() => trackPhoneClick("property_page_enquiry_card")}
               >
                 <span className="inline-flex items-center gap-2 text-[17px] font-semibold leading-6 text-public-ink">
                   <Phone aria-hidden="true" className="h-[19px] w-[19px] shrink-0" />
