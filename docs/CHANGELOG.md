@@ -943,3 +943,7 @@
 - The Airbnb button on `/property/[slug]` is now a credibility link, not a booking action: `See Airbnb reviews` on the stay card and `Airbnb reviews` on the mobile bar, with the accessible name `See our Airbnb reviews (opens in a new tab)`. WhatsApp is the only booking CTA.
 - Restyled from the Airbnb gradient to an outlined secondary button (white, `public-hairline` border, medium-weight dark text, 44px high on the card against WhatsApp's 52px) with the `FaAirbnb` mark in a new `airbnb-red` token (`#ff385c`). Removed the `airbnb-rausch-*` gradient tokens. On the mobile bar the date summary now hides below 480px so both buttons fit.
 - CTA logic, `airbnb_click` (name and `cta_location` values), the WhatsApp button and its ribbon, dates, validation and messages are unchanged. No SQL, schema or package change.
+
+## Socorro Villa Nightly Rates (2026-12-12)
+
+- Added date-based nightly estimates, rate breakdowns and WhatsApp totals for the Socorro villa; other nights use its starting price. Catalogue from prices use future rates and the Kolkata date. No database or package changes.

@@ -1,9 +1,9 @@
-import Image from "next/image";
+﻿import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Bath, BedDouble, Footprints, House, Users, Waves } from "lucide-react";
 import type { CatalogueProperty } from "@/src/features/catalogue/public-catalogue-data";
 import { CardImageCarousel } from "@/src/features/catalogue/card-image-carousel";
-import { formatMoney } from "@/src/lib/utils/money";
+import { FromPrice } from "@/src/features/catalogue/property-from-price";
 import { getPropertyImageUrl } from "@/src/lib/utils/property-image-url";
 
 function locationLine(property: CatalogueProperty) {
@@ -136,10 +136,10 @@ export function CataloguePropertyCard({ property }: { property: CataloguePropert
 
         <div className="mt-auto flex flex-wrap items-end justify-between gap-x-3 gap-y-3 border-t border-[#f2ede9] pt-3.5">
           <div className="min-w-0">
-            {showPrice ? (
+            {showPrice && property.starting_price != null ? (
               <>
                 <div className="text-[17px] font-extrabold leading-tight tracking-[-0.01em] text-[#222222]">
-                  {`From ${formatMoney(property.starting_price)}`}
+                  From <FromPrice base={property.starting_price} slug={property.slug} />
                 </div>
                 <div className="text-[12.5px] leading-5 text-[#717171]">per night</div>
               </>

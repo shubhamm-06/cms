@@ -1,3 +1,5 @@
+import { getStayQuote, hasRates } from "../../data/property-rates.ts";
+
 /** Local calendar dates, shared by the stay card and sticky enquiry bar. */
 export function toDateInputValue(date: Date) {
   return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
@@ -61,16 +63,22 @@ export function buildStayEnquiryMessage({
   guestCount,
   propertyName,
   propertyUrl,
+  propertySlug,
+  pricePerNight,
 }: {
   checkIn: string;
   checkOut: string;
   guestCount: number;
   propertyName: string;
   propertyUrl: string;
+  propertySlug?: string;
+  pricePerNight?: number | null;
 }) {
   if (!parseDateInputValue(checkIn) || !parseDateInputValue(checkOut)) {
     return `Hi, I'd like to ask about ${propertyName}.\n\nProperty: ${propertyUrl}`;
   }
   const nights = countNights(checkIn, checkOut) ?? 0;
-  return `Hi, I'd like to ask about ${propertyName}. Check-in: ${formatEnquiryDate(checkIn)}, Check-out: ${formatEnquiryDate(checkOut)} (${nights} ${nights === 1 ? "night" : "nights"}), Guests: ${guestCount}.\n\nProperty: ${propertyUrl}`;
+  const quote = propertySlug && hasRates(propertySlug) && pricePerNight != null ? getStayQuote(propertySlug, pricePerNight, checkIn, checkOut) : null;
+  const estimate = quote ? ` Estimated total: ${new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(quote.total)}.` : "";
+  return `Hi, I'd like to ask about ${propertyName}. Check-in: ${formatEnquiryDate(checkIn)}, Check-out: ${formatEnquiryDate(checkOut)} (${nights} ${nights === 1 ? "night" : "nights"}), Guests: ${guestCount}.${estimate}\n\nProperty: ${propertyUrl}`;
 }

@@ -120,6 +120,7 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
         ) : (
           <PropertyEnquiryProvider
             key={result.property.slug}
+            pricePerNight={result.property.show_price ? result.property.starting_price : null}
             maxGuests={result.property.max_guests}
             propertyName={result.property.public_name || "Curated stay"}
             propertySlug={result.property.slug}

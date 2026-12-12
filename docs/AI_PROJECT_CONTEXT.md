@@ -393,3 +393,5 @@ As of 2026-06-22, the current application includes the full Phase 1 public/auth/
 The most recent documentation audit verified source, schema, routes, validators, environment usage, and active workflows. Run lint/build again after any subsequent code change rather than relying on this date.
 
 
+
+Public catalogue pricing supports date-based nightly rates for the Socorro villa in `src/data/property-rates.ts`; quotes are estimates, use the stored starting price outside configured nights, and respect `show_price`. The displayed from price uses the Asia/Kolkata date.
