@@ -136,7 +136,7 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
               property={result.property}
             />
             <PublicFooter analyticsLocation="property_page" guestPage="property" homeAnchorPrefix="/" propertySlug={result.property.slug} />
-            <PropertyMobileEnquiryBar acceptBookingRequests={result.property.accept_booking_requests} airbnbListingUrl={result.property.airbnb_listing_url} />
+            <PropertyMobileEnquiryBar acceptBookingRequests={result.property.accept_booking_requests} airbnbListingUrl={result.property.airbnb_listing_url} pricePerNight={result.property.show_price ? result.property.starting_price : null} />
           </PropertyEnquiryProvider>
         )}
 

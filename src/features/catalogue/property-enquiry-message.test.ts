@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { addOneDay, buildStayEnquiryMessage, countNights, formatStayRange, parseDateInputValue, validateStayDates } from "./property-enquiry-message.ts";
+import { addOneDay, buildStayEnquiryMessage, countNights, getStayTotal, formatStayRange, parseDateInputValue, validateStayDates } from "./property-enquiry-message.ts";
 
 const today = "2026-10-13";
 
@@ -53,4 +53,14 @@ test("stay range reads naturally within and across months", () => {
 
 test("the enquiry message still carries the night count", () => {
   assert.match(buildStayEnquiryMessage({ checkIn: "2026-10-18", checkOut: "2026-10-21", guestCount: 2, propertyName: "Villa", propertyUrl: "https://x/p" }), /\(3 nights\)/);
+});
+
+
+test("stay total counts only complete nights", () => {
+  assert.equal(getStayTotal(15000, "", ""), null);
+  assert.equal(getStayTotal(15000, "2026-12-15", ""), null);
+  assert.equal(getStayTotal(15000, "2026-12-15", "2026-12-16"), 15000);
+  assert.equal(getStayTotal(15000, "2026-12-15", "2026-12-18"), 45000);
+  assert.equal(getStayTotal(15000, "2026-12-30", "2027-01-02"), 45000);
+  assert.equal(getStayTotal(null, "2026-12-15", "2026-12-17"), null);
 });

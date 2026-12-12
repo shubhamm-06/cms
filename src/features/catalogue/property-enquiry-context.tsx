@@ -42,20 +42,14 @@ export function PropertyEnquiryProvider({ children, maxGuests, propertyName, pro
       event.preventDefault();
       setAttempted(true);
       // The page renders a desktop card, a tablet card and a mobile date section; only use the
-      // visible one. A card focuses the missing date input; the mobile calendar has no inputs,
+      // visible one. A card focuses the missing date button; the mobile calendar has no date buttons,
       // so it focuses its own `data-stay-focus` target instead.
       const card = Array.from(document.querySelectorAll<HTMLElement>("[data-stay-enquiry-card]")).find((element) => element.getClientRects().length > 0);
       const target =
         card?.querySelector<HTMLElement>(`[data-stay-date="${validation.field}"]`) ?? card?.querySelector<HTMLElement>("[data-stay-focus]");
       card?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start" });
       target?.focus({ preventScroll: true });
-      if (target instanceof HTMLInputElement) {
-        try {
-          target.showPicker?.();
-        } catch {
-          // Some browsers prohibit programmatic pickers; the focused native input remains usable.
-        }
-      }
+      if (target instanceof HTMLButtonElement) target.click();
       return;
     }
     trackWhatsAppClick(location);

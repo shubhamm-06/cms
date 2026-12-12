@@ -92,7 +92,7 @@ What's included:
 - Service area: Goa, India
 
 - WhatsApp: https://wa.me/916282627601
-- Phone: +916282627601
+- Phone: +916238508291
 ```
 
 ### Read-failure sample
@@ -143,7 +143,7 @@ What's included:
 - Service area: Goa, India
 
 - WhatsApp: https://wa.me/916282627601
-- Phone: +916282627601
+- Phone: +916238508291
 ```
 
 ## Sample robots.txt
@@ -288,7 +288,7 @@ Extracted from the built public owner page:
   "areaServed": "Goa, India",
   "contactPoint": {
     "@type": "ContactPoint",
-    "telephone": "+916282627601",
+    "telephone": "+916238508291",
     "contactType": "Customer service",
     "url": "https://wa.me/916282627601",
     "areaServed": "Goa, India"

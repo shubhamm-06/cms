@@ -4,8 +4,9 @@ import { Phone } from "lucide-react";
 import { FaAirbnb, FaWhatsapp } from "react-icons/fa6";
 import { getPropertyEnquiryCtas } from "@/src/features/catalogue/property-enquiry-cta";
 import { usePropertyEnquiry } from "@/src/features/catalogue/property-enquiry-context";
-import { formatStayRange } from "@/src/features/catalogue/property-enquiry-message";
+import { formatStayRange, getStayTotal } from "@/src/features/catalogue/property-enquiry-message";
 import { STAY_DATES_SECTION_ID } from "@/src/features/catalogue/property-mobile-date-picker";
+import { formatMoney } from "@/src/lib/utils/money";
 import { trackAirbnbClick } from "@/src/lib/analytics";
 import { getPublicPhoneUrl } from "@/src/lib/public-whatsapp";
 
@@ -18,9 +19,11 @@ import { getPublicPhoneUrl } from "@/src/lib/public-whatsapp";
 export function PropertyMobileEnquiryBar({
   acceptBookingRequests,
   airbnbListingUrl,
+  pricePerNight,
 }: {
   acceptBookingRequests: boolean;
   airbnbListingUrl: string | null;
+  pricePerNight: number | null;
 }) {
   const enquiry = usePropertyEnquiry();
   const whatsappUrl = acceptBookingRequests ? enquiry.whatsappUrl : null;
@@ -28,11 +31,13 @@ export function PropertyMobileEnquiryBar({
   const { airbnbUrl } = getPropertyEnquiryCtas(acceptBookingRequests, airbnbListingUrl);
   const showAirbnb = Boolean(whatsappUrl && airbnbUrl);
   const range = formatStayRange(enquiry.checkIn, enquiry.checkOut);
+  const total = getStayTotal(pricePerNight, enquiry.checkIn, enquiry.checkOut);
 
   if (!whatsappUrl && !phoneHref) return null;
 
   function scrollToDates() {
-    document.getElementById(STAY_DATES_SECTION_ID)?.scrollIntoView({
+    const target = Array.from(document.querySelectorAll<HTMLElement>("[data-stay-enquiry-card]")).find((element) => element.getClientRects().length > 0) ?? document.getElementById(STAY_DATES_SECTION_ID);
+    target?.scrollIntoView({
       behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
       block: "start",
     });
@@ -49,12 +54,12 @@ export function PropertyMobileEnquiryBar({
         <div className="mx-auto flex max-w-[640px] items-center gap-3">
           {/* Below md: the chosen dates (or a prompt), which jump to the inline calendar. */}
           {whatsappUrl ? (
-            <button className={`min-w-0 flex-1 rounded-lg text-left outline-none focus-visible:ring-2 focus-visible:ring-public-coral md:hidden ${showAirbnb ? "max-[479px]:hidden" : ""}`} onClick={scrollToDates} type="button">
+            <button className={`min-w-0 flex-1 rounded-lg text-left outline-none focus-visible:ring-2 focus-visible:ring-public-coral ${total == null ? "md:hidden" : ""} ${showAirbnb && total == null ? "max-[479px]:hidden" : ""}`} onClick={scrollToDates} type="button">
               {range ? (
                 <>
-                  <span className="block truncate text-[15px] font-semibold text-public-ink underline underline-offset-4">{range}</span>
+                  <span className="block truncate text-[15px] font-semibold text-public-ink underline underline-offset-4">{total != null ? formatMoney(total) : range}</span>
                   <span className="block truncate text-[13px] text-public-muted">
-                    {enquiry.guestCount} {enquiry.guestCount === 1 ? "guest" : "guests"}
+                    {total != null ? range : `${enquiry.guestCount} ${enquiry.guestCount === 1 ? "guest" : "guests"}`}
                   </span>
                 </>
               ) : (
@@ -67,14 +72,12 @@ export function PropertyMobileEnquiryBar({
           ) : null}
           {whatsappUrl ? (
             // The colour sits on the inner span: globals.css sets `a { color: inherit }` unlayered.
-            <div className={`relative ${showAirbnb ? "max-[479px]:flex-1 md:flex-1" : "md:flex-1"} shrink-0 md:shrink`}>
-              {showAirbnb ? (
-                <span className="pointer-events-none absolute -top-2.5 right-1.5 z-10 rounded-full border border-whatsapp bg-public-cream px-1.5 py-px text-[9.5px] font-bold uppercase leading-[14px] tracking-[0.05em] text-whatsapp-ink shadow-[0_1px_3px_rgba(0,0,0,0.15)]">
-                  Best price
-                </span>
-              ) : null}
+            <div className={`relative ${showAirbnb && total == null ? "max-[479px]:flex-1 md:flex-1" : "md:flex-1"} shrink-0 md:shrink`}>
+              <span className="pointer-events-none absolute -top-2.5 right-1.5 z-10 rounded-full border border-whatsapp bg-public-cream px-1.5 py-px text-[9.5px] font-bold uppercase leading-[14px] tracking-[0.05em] text-whatsapp-ink shadow-[0_1px_3px_rgba(0,0,0,0.15)]">
+                Best price
+              </span>
               <a
-                aria-label={showAirbnb ? "Book directly on WhatsApp" : undefined}
+                aria-label={showAirbnb ? "Book directly on WhatsApp" : "Ask about this stay on WhatsApp"}
                 className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-whatsapp px-3.5 py-2.5 md:px-4 outline-none transition-colors hover:bg-whatsapp-hover focus-visible:ring-2 focus-visible:ring-whatsapp focus-visible:ring-offset-2"
                 href={whatsappUrl}
                 onClick={(event) => enquiry.handleWhatsAppClick(event, "property_page_mobile_bar")}
@@ -89,7 +92,7 @@ export function PropertyMobileEnquiryBar({
                       <span className="hidden md:inline">Book directly on WhatsApp</span>
                     </>
                   ) : (
-                    "Ask about this stay"
+                    <><span className="min-[400px]:hidden">WhatsApp</span><span className="hidden min-[400px]:inline">Ask about this stay</span></>
                   )}
                 </span>
               </a>
@@ -110,7 +113,7 @@ export function PropertyMobileEnquiryBar({
                 <span className="inline-flex text-airbnb-red">
                   <FaAirbnb aria-hidden="true" className="h-[18px] w-[18px] shrink-0" />
                 </span>
-                <span className="md:hidden">Airbnb reviews</span>
+                <span className={total != null ? "hidden min-[480px]:inline md:hidden" : "md:hidden"}>Airbnb reviews</span>
                 <span className="hidden md:inline">See Airbnb reviews</span>
               </span>
             </a>

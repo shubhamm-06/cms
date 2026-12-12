@@ -1,3 +1,7 @@
+## Property stay dates and contact
+
+- Split the public call number from WhatsApp, shared the range calendar across property layouts, and display estimated nightly stay totals.
+
 ## Image Delivery
 
 - Disabled Next.js image optimization (`images.unoptimized`) due to Vercel Hobby transformation quota.

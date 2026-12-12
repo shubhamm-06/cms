@@ -34,7 +34,6 @@ import type {
 } from "@/src/features/catalogue/public-property-detail-data";
 import { extractIframeSrc, safeHttpUrl } from "@/src/lib/maps";
 import { getPropertySeo } from "@/src/lib/property-seo";
-import { formatMoney } from "@/src/lib/utils/money";
 import { isAirbnbListingUrl } from "@/src/lib/validators/properties";
 import { cn } from "@/src/lib/utils/cn";
 
@@ -43,7 +42,7 @@ import { cn } from "@/src/lib/utils/cn";
  *
  * Optional curated SEO copy overrides the title and About paragraph. Other
  * property values come from the public-safe detail view. The page checks no
- * availability, calculates no totals and submits no enquiry.
+ * availability or submit an enquiry; displayed totals are estimates.
  *
  * Order: title (with Share), summary line and gallery; then capacity tiles,
  * highlight rows, about, amenities, stay details, guest reviews,
@@ -269,7 +268,7 @@ export function PropertyDetailPage({
       checkInLabel={checkIn}
       checkOutLabel={checkOut}
       maxGuests={property.max_guests}
-      priceLabel={showPrice ? formatMoney(property.starting_price) : null}
+      pricePerNight={showPrice ? property.starting_price : null}
       priceNote={property.price_note}
     />
   );
@@ -494,7 +493,7 @@ export function PropertyDetailPage({
           {/* Below md: inline dates in place of the stay card, sharing its enquiry state. */}
           <div className="max-md:order-6 md:hidden">
             <Rule />
-            <PropertyMobileDatePicker acceptBookingRequests={property.accept_booking_requests} maxGuests={property.max_guests} />
+            <PropertyMobileDatePicker acceptBookingRequests={property.accept_booking_requests} maxGuests={property.max_guests} pricePerNight={showPrice ? property.starting_price : null} />
           </div>
 
           {/* Tablet: the full stay card comes last, so it never pushes the content down;

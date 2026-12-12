@@ -130,7 +130,8 @@ test("FAQ answers match their input exactly and breadcrumb/catalogue links point
   assert.equal(organization["@type"], "Organization");
   assert.ok(!("address" in organization));
   assert.ok(!("sameAs" in organization));
-  assert.ok(!("contactPoint" in organization));
+  assert.equal(organization.contactPoint.telephone, "+916238508291");
+  assert.equal(organization.contactPoint.url, undefined);
   assert.equal(schema.buildServiceJsonLd().provider["@id"], organization["@id"]);
 });
 

@@ -69,7 +69,8 @@ export function renderPublicTextFeed(properties: CatalogueProperty[] = [], detai
     ].map(([name, path]) => `- [${name}](${business.url}${path})`).join("\n"),
     "## Contact",
     `- Website: ${business.url}\n- Email: ${business.email}\n- Service area: ${business.serviceArea}`,
-    ...(business.contactNumber ? [`- WhatsApp: https://wa.me/${business.contactNumber}\n- Phone: +${business.contactNumber}`] : []),
+    ...(business.contactNumber ? [`- WhatsApp: https://wa.me/${business.contactNumber}`] : []),
+    `- Phone: +${business.callNumber}`,
   ].join("\n\n") + "\n";
 }
 

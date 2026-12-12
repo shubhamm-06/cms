@@ -34,6 +34,12 @@ export function countNights(checkIn: string, checkOut: string) {
   return nights > 0 ? nights : null;
 }
 
+/** Estimated room-only total for a complete stay. */
+export function getStayTotal(pricePerNight: number | null, checkIn: string, checkOut: string) {
+  const nights = countNights(checkIn, checkOut);
+  return pricePerNight != null && nights != null ? pricePerNight * nights : null;
+}
+
 /** "18 to 21 Oct", or "30 Oct to 2 Nov" across months (and years). Null unless both dates are valid. */
 export function formatStayRange(checkIn: string, checkOut: string) {
   const start = parseDateInputValue(checkIn);

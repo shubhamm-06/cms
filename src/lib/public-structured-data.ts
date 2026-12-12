@@ -17,15 +17,13 @@ export function buildOrganizationJsonLd() {
     email: business.email,
     description: `${business.guests.summary} ${business.owners.summary}`,
     areaServed: business.serviceArea,
-    ...(business.contactNumber ? {
-      contactPoint: {
+    contactPoint: {
         "@type": "ContactPoint",
-        telephone: `+${business.contactNumber}`,
+        telephone: `+${business.callNumber}`,
         contactType: "Customer service",
-        url: `https://wa.me/${business.contactNumber}`,
+        ...(business.contactNumber ? { url: `https://wa.me/${business.contactNumber}` } : {}),
         areaServed: business.serviceArea,
       },
-    } : {}),
     ...(business.sameAs.length ? { sameAs: business.sameAs } : {}),
   };
 }

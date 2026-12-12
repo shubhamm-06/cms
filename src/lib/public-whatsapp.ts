@@ -5,8 +5,7 @@ const DEFAULT_PUBLIC_WHATSAPP_MESSAGE =
 
 /**
  * Digits-only public contact number, or null when it is not configured. This is
- * the single number behind both the WhatsApp links and the `tel:` links, so a
- * caller never has to read the environment variable again.
+ * the number behind WhatsApp links. Calls use the separate business call number.
  */
 export function getPublicContactNumber(): string | null {
   return business.contactNumber || null;
@@ -14,9 +13,7 @@ export function getPublicContactNumber(): string | null {
 
 /** `tel:` link for the public contact number, or null when it is not configured. */
 export function getPublicPhoneUrl(): string | null {
-  const number = getPublicContactNumber();
-
-  return number ? `tel:+${number}` : null;
+  return `tel:+${business.callNumber}`;
 }
 
 /**
@@ -24,13 +21,20 @@ export function getPublicPhoneUrl(): string | null {
  * CurateMyStay publishes an Indian number, so that is the only grouping worth
  * special-casing; any other length falls back to plain `+<digits>`.
  */
-export function getPublicPhoneDisplay(): string | null {
-  const number = getPublicContactNumber();
+function formatPublicNumber(number: string | null): string | null {
   if (!number) return null;
 
   const indian = /^91(\d{5})(\d{5})$/.exec(number);
 
   return indian ? `+91 ${indian[1]} ${indian[2]}` : `+${number}`;
+}
+
+export function getPublicPhoneDisplay(): string | null {
+  return formatPublicNumber(business.callNumber);
+}
+
+export function getPublicWhatsAppDisplay(): string | null {
+  return formatPublicNumber(getPublicContactNumber());
 }
 
 export function getPublicWhatsAppUrl(

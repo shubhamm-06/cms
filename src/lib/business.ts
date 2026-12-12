@@ -3,6 +3,7 @@ export const business = {
   name: "Curate My Stay",
   url: "https://www.curatemystay.net",
   email: "curatemystay@gmail.com",
+  callNumber: "916238508291",
   contactNumber: (process.env.NEXT_PUBLIC_CMS_WHATSAPP_NUMBER || "").replace(/\D/g, ""),
   area: "Goa",
   country: "India",

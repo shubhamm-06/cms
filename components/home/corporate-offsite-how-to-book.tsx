@@ -1,7 +1,7 @@
 import { BadgeCheck, FileText, MessageCircle, Wallet, type LucideIcon } from "lucide-react";
 import { CorporateOffsiteQuoteButton } from "@/components/home/corporate-offsite-quote-button";
 import { howToBook, type BookingStepIcon } from "@/src/features/corporate-offsite/stay-options-copy";
-import { getPublicPhoneDisplay } from "@/src/lib/public-whatsapp";
+import { getPublicWhatsAppDisplay } from "@/src/lib/public-whatsapp";
 
 const icons: Record<BookingStepIcon, LucideIcon> = {
   confirm: BadgeCheck,
@@ -41,7 +41,7 @@ function StepConnector() {
  * A dotted connector after every card but the last shows the sequence.
  */
 export function CorporateOffsiteHowToBook() {
-  const phone = getPublicPhoneDisplay();
+  const phone = getPublicWhatsAppDisplay();
 
   return (
     <section aria-labelledby="how-to-book-heading" className="bg-background py-16 text-public-ink lg:py-24">
