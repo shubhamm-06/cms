@@ -57,7 +57,14 @@ export function PropertyMobileEnquiryBar({
             <button className={`min-w-0 flex-1 rounded-lg text-left outline-none focus-visible:ring-2 focus-visible:ring-public-coral ${total == null ? "md:hidden" : ""} ${showAirbnb && total == null ? "max-[479px]:hidden" : ""}`} onClick={scrollToDates} type="button">
               {range ? (
                 <>
-                  <span className="block truncate text-[15px] font-semibold text-public-ink underline underline-offset-4">{total != null ? formatMoney(total) : range}</span>
+                  {total != null ? (
+                    <span className="flex flex-wrap items-baseline gap-x-1 leading-5 text-public-ink underline underline-offset-4">
+                      <span className="text-[11px] font-medium">Approx.</span>{" "}
+                      <span className="whitespace-nowrap text-[15px] font-semibold">{formatMoney(total)}</span>
+                    </span>
+                  ) : (
+                    <span className="block truncate text-[15px] font-semibold text-public-ink underline underline-offset-4">{range}</span>
+                  )}
                   <span className="block truncate text-[13px] text-public-muted">
                     {total != null ? range : `${enquiry.guestCount} ${enquiry.guestCount === 1 ? "guest" : "guests"}`}
                   </span>

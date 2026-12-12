@@ -12,6 +12,7 @@ export function StayPrice({ pricePerNight, className = "" }: { pricePerNight: nu
   const nightLabel = `${nights} ${nights === 1 ? "night" : "nights"}`;
   return <div className={className}>
     <div className="flex flex-wrap items-baseline gap-x-2 [overflow-wrap:anywhere]">
+      <span className="text-[15px] text-public-muted">Approx.</span>
       <span className="text-[26px] font-extrabold leading-tight tracking-[-0.01em] text-public-ink">{formatMoney(total ?? pricePerNight)}</span>
       <span className="text-[15px] text-public-muted">{total == null ? "per night" : `for ${nightLabel}`}</span>
     </div>
