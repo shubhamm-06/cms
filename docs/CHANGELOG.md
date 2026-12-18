@@ -957,3 +957,18 @@
 
 - Below `md` on `/property/[slug]`, a priced property shows `From [approx.] ₹X / night` under the title and a two-row sticky bar: the price (or, once dates are chosen, the same estimated total the stay card shows) above, then WhatsApp (`Check availability`) and Call/Airbnb. One row cannot hold the price lines, that label and the call button at 360px. `Add dates for exact rate` still scrolls to the inline date picker. Tablet and desktop are unchanged.
 - The price comes from the stay card's own sources (`FromPrice`, `getStayQuote`, `src/data/property-rates.ts`) through `property-from-price-label.tsx`; `approx.` appears only for date-based rates, as on the card. Properties without a visible price keep the single-row bar. GTM events, SQL, schema and packages are unchanged.
+
+## Property Mobile Header "More stays" (2026-12-19)
+
+- On `/property/[slug]` only, below `md`, the header's `Become a host` button is replaced by an outline `More stays` link to the catalogue (`staysHref`, `/booking`, the same route as the logo and `All Stays`). From `md` the primary host button is unchanged, and `/booking` and every other `GuestHeader` page keep `Become a host`. The new link uses `hideOnAdTraffic`, so ad mode still hides it. No GTM, SQL, schema or package change.
+
+## Property Mobile First Screen (2026-12-19)
+
+- `/property/[slug]` below `md` only: the header bar is gone (it stays if the stay fails to load) and the gallery carries round Back, Share and Menu buttons. The menu sheet moved unchanged into `components/home/guest-menu.tsx`, shared by `GuestHeader`; on mobile property pages its catalogue link reads `More stays` and is still hidden in ad mode. This supersedes the `More stays` header pill above.
+- The photo is `48svh` with a subtler counter. The sheet shows the H1, `Villa in Socorro, North Goa` and the capacity line. `At a glance` moved to the top of the About section; the price line and promotional badge no longer show there.
+- The sticky bar is one row again: `From ₹X / night` with `Add dates for exact rate` (or the chosen dates and total), `Check availability` and Call. Call now also shows on stays with an Airbnb link, replacing the bar's Airbnb button below `md`, because the header phone link is gone; the Airbnb section keeps its listing link. This supersedes the two-row bar above.
+- Tablet, desktop, other routes, GTM event code, SQL and packages are unchanged.
+
+- Mobile header restored on `/property/[slug]` (logo, phone, outline `More stays` pill, menu button, sticky as before); the menu opens the shared `GuestMenu` and the floating menu button on the photo is gone, leaving Back and Share. The rest of the calmer first screen stays. `AI_PROJECT_CONTEXT.md` now describes the header, menu and bar.
+
+- The menu button is removed from the mobile header on a loaded `/property/[slug]` (below `md`): logo, call icon and `More stays` only. Tablet, desktop, the load-failure fallback and every other route keep it.

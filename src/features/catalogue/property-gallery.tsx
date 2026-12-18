@@ -56,7 +56,7 @@ function desktopSizes(index: number, side: number) {
 
 /** Round white buttons over the hero photo below md. */
 const heroButton =
-  "inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/95 text-public-ink shadow-[0_2px_8px_rgba(0,0,0,0.18)] outline-none focus-visible:ring-2 focus-visible:ring-public-coral";
+  "inline-flex size-10 items-center justify-center rounded-full bg-white/90 text-public-ink shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-public-coral";
 
 function HeroOverlayButtons({ propertyName, propertyUrl }: { propertyName: string; propertyUrl: string }) {
   const router = useRouter();
@@ -69,7 +69,7 @@ function HeroOverlayButtons({ propertyName, propertyUrl }: { propertyName: strin
   }
 
   return (
-    <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-start justify-between p-3 pt-[calc(12px+env(safe-area-inset-top))] md:hidden">
+    <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-start justify-between p-3 md:hidden">
       <button aria-label="Back to all stays" className={cn(heroButton, "pointer-events-auto")} onClick={goBack} type="button">
         <ArrowLeft aria-hidden="true" className="h-[18px] w-[18px]" />
       </button>
@@ -100,7 +100,7 @@ export function PropertyGallery({
 
   if (photos.length === 0) {
     return (
-      <div className="relative flex h-[240px] w-full flex-col items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-br from-public-cream to-public-sand sm:h-[320px] lg:h-[440px] lg:rounded-[20px]">
+      <div className="relative flex h-[240px] w-full max-md:-mx-4 max-md:h-[48svh] max-md:min-h-60 max-md:w-auto max-md:rounded-none max-md:sm:-mx-6 flex-col items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-br from-public-cream to-public-sand sm:h-[320px] lg:h-[440px] lg:rounded-[20px]">
         <HeroOverlayButtons propertyName={propertyName} propertyUrl={propertyUrl} />
         <House aria-hidden="true" className="h-9 w-9 text-public-taupe-soft" />
         <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-public-taupe">
@@ -147,7 +147,7 @@ export function PropertyGallery({
             <button
               aria-label={photoLabel(photo, index, photos.length)}
               className={cn(
-                "relative aspect-[4/3] w-full shrink-0 snap-center snap-always overflow-hidden bg-public-sand outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-public-coral md:snap-start md:aspect-[16/10] lg:aspect-auto lg:min-h-0",
+                "relative w-full shrink-0 max-md:h-[48svh] max-md:min-h-60 snap-center snap-always overflow-hidden bg-public-sand outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-public-coral md:snap-start md:aspect-[16/10] lg:aspect-auto lg:min-h-0",
                 desktopTileClasses(index, side),
               )}
               key={photo.storage_path}
@@ -170,7 +170,7 @@ export function PropertyGallery({
           <>
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute bottom-9 right-3 rounded-md bg-public-ink/75 md:bottom-3 px-2.5 py-1 text-[12.5px] font-semibold tabular-nums text-white lg:hidden"
+              className="pointer-events-none absolute bottom-9 right-3 rounded-md bg-black/60 px-2 py-0.5 tabular-nums max-md:text-xs text-white md:bottom-3 md:bg-public-ink/75 md:px-2.5 md:py-1 md:text-[12.5px] md:font-semibold lg:hidden"
             >
               {Math.min(activeSlide + 1, photos.length)} / {photos.length}
             </span>

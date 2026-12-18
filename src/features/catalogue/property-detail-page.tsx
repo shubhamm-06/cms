@@ -16,14 +16,13 @@ import {
 } from "lucide-react";
 import { siteOrigin } from "@/app/seo";
 import { business } from "@/src/lib/business";
-import { buildPropertyGlance } from "@/src/lib/public-property-copy";
+import { buildPropertyGlance, buildPropertySpecs, buildPropertySubtitle } from "@/src/lib/public-property-copy";
 import { ShowMoreDialog } from "@/components/ui/show-more-dialog";
 import { amenityCategory, amenityIcon, groupAmenities } from "@/src/features/catalogue/amenity-categories";
 import { PropertyAbout } from "@/src/features/catalogue/property-about";
 import { PropertyAirbnbSection } from "@/src/features/catalogue/property-airbnb-section";
 import { areaMapQuery, PropertyAreaMap, PropertyMapFrame } from "@/src/features/catalogue/property-area-map";
 import { PropertyEnquiryCard } from "@/src/features/catalogue/property-enquiry-card";
-import { PropertyFromPriceLabel } from "@/src/features/catalogue/property-from-price-label";
 import { PropertyGallery } from "@/src/features/catalogue/property-gallery";
 import { PropertyMobileDatePicker } from "@/src/features/catalogue/property-mobile-date-picker";
 import { PropertyTestimonials } from "@/src/features/catalogue/property-testimonials";
@@ -212,6 +211,8 @@ export function PropertyDetailPage({
   const propertyUrl = `${siteOrigin}/property/${property.slug}`;
 
   const atAGlance = buildPropertyGlance(property);
+  const subtitle = buildPropertySubtitle(property);
+  const specs = buildPropertySpecs(property);
 
   const capacityTiles = [
     property.max_guests != null ? { icon: Users, label: plural(property.max_guests, "guest") } : null,
@@ -293,9 +294,9 @@ export function PropertyDetailPage({
       </Link>
 
       {/* Below md: a white sheet with rounded top corners overlapping the hero, text centred. */}
-      <div className="relative z-10 order-2 -mx-4 -mt-6 mb-4 rounded-t-3xl bg-white px-4 pt-6 text-center sm:-mx-6 sm:px-6 md:order-none md:mx-0 md:mt-2 md:mb-5 md:rounded-none md:bg-transparent md:px-0 md:pt-0 md:text-left">
+      <div className="relative z-10 order-2 -mx-4 -mt-6 rounded-t-3xl bg-white px-5 pt-6 text-center sm:-mx-6 sm:px-6 md:order-none md:mx-0 md:mt-2 md:mb-5 md:rounded-none md:bg-transparent md:px-0 md:pt-0 md:text-left">
         <div className="flex items-start justify-center gap-3 md:justify-between">
-          <h1 className="min-w-0 text-[26px] font-extrabold leading-[1.15] tracking-[-0.02em] text-public-ink [overflow-wrap:anywhere] sm:text-[32px]">
+          <h1 className="min-w-0 text-2xl font-semibold leading-tight tracking-tight text-public-ink [overflow-wrap:anywhere] max-md:line-clamp-3 md:text-[32px] md:font-extrabold md:leading-[1.15] md:tracking-[-0.02em]">
             {seo?.h1 || name}
           </h1>
           {/* Below md, Share sits on the hero photo instead. */}
@@ -303,26 +304,16 @@ export function PropertyDetailPage({
             <ShareButton className="-mr-3 shrink-0 sm:mt-0.5" title={name} url={propertyUrl} />
           </div>
         </div>
-        {showPrice && property.starting_price != null && property.slug ? (
-          // Mobile only: the stay card carries the price from md. Same source as the card's "From" price.
-          <p className="mt-1.5 text-[16px] leading-6 text-public-ink md:hidden">
-            <PropertyFromPriceLabel
-              amountClassName="font-bold"
-              labelClassName="text-public-body"
-              pricePerNight={property.starting_price}
-              slug={property.slug}
-              unit=" / night"
-              unitClassName="text-[14px] text-public-muted"
-            />
-          </p>
-        ) : null}
+        {/* Below md: two quiet lines. The price is in the sticky bar and "At a glance" opens the About section. */}
+        {subtitle ? <p className="mt-2 text-base text-public-muted md:hidden">{subtitle}</p> : null}
+        {specs ? <p className="mt-1 text-sm text-public-muted md:hidden">{specs}</p> : null}
         {atAGlance ? (
-          <p className="mt-2 text-[15px] leading-6 text-public-body [overflow-wrap:anywhere] sm:text-[16px]">
+          <p className="mt-2 hidden text-[16px] leading-6 text-public-body [overflow-wrap:anywhere] md:block">
             <span className="font-semibold">At a glance: </span>{atAGlance}
           </p>
         ) : null}
         {property.promotional_badge ? (
-          <div className="mt-2.5 flex flex-wrap items-center justify-center gap-2 md:justify-start">
+          <div className="mt-2.5 hidden flex-wrap items-center gap-2 md:flex">
             <span className="rounded-full bg-public-coral px-2.5 py-1 text-[11.5px] font-semibold text-white">
               {property.promotional_badge}
             </span>
@@ -361,6 +352,7 @@ export function PropertyDetailPage({
             <div className="max-md:order-2">
               <Rule />
               {hasDescription && <PropertyAbout
+                glance={atAGlance || null}
                 heading={
                   property.public_property_type
                     ? `About this ${property.public_property_type.toLowerCase()}`

@@ -1,13 +1,33 @@
 import type { PropertyDetail } from "@/src/features/catalogue/public-property-detail-data";
 
+function capacityParts(property: PropertyDetail) {
+  const count = (value: number | null, noun: string) => (value != null ? `${value} ${value === 1 ? noun : `${noun}s`}` : null);
+  return [
+    count(property.max_guests, "guest"),
+    count(property.bedrooms, "bedroom"),
+    count(property.beds, "bed"),
+    count(property.bathrooms, "bathroom"),
+  ].filter((part): part is string => Boolean(part));
+}
+
+/** "8 guests · 3 bedrooms · 3 beds · 3.5 bathrooms", skipping empty fields. */
+export function buildPropertySpecs(property: PropertyDetail) {
+  return capacityParts(property).join(" · ");
+}
+
+/** "Villa in Socorro, North Goa", skipping empty fields. */
+export function buildPropertySubtitle(property: PropertyDetail) {
+  const type = property.public_property_type?.trim();
+  const place = [...new Set([property.area?.trim(), property.region?.trim()].filter(Boolean))].join(", ");
+  if (!place) return type ?? "";
+  return `${type || "Stay"} in ${place}`;
+}
+
 export function buildPropertyGlance(property: PropertyDetail) {
   const base = [
     property.public_property_type?.trim(),
     property.area?.trim(),
-    property.max_guests != null ? `${property.max_guests} ${property.max_guests === 1 ? "guest" : "guests"}` : null,
-    property.bedrooms != null ? `${property.bedrooms} ${property.bedrooms === 1 ? "bedroom" : "bedrooms"}` : null,
-    property.beds != null ? `${property.beds} ${property.beds === 1 ? "bed" : "beds"}` : null,
-    property.bathrooms != null ? `${property.bathrooms} ${property.bathrooms === 1 ? "bathroom" : "bathrooms"}` : null,
+    ...capacityParts(property),
   ].filter(Boolean);
   // Reuse complete public sentences verbatim. Never calculate distances or infer included services.
   // TODO(public-facts): Dedicated airport-distance and breakfast-inclusion facts are not exposed by the views.

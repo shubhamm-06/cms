@@ -157,3 +157,13 @@ test("at-a-glance quotes existing distance and breakfast sentences and preserves
   assert.ok(text.includes("3.7 km away."));
   assert.equal(copy.buildPropertyGlance(property()), "");
 });
+
+test("mobile title lines skip empty fields and repeated places", () => {
+  const { copy } = harness();
+  const villa = property({ public_property_type: "Villa", area: "Socorro", region: "North Goa", max_guests: 8, bedrooms: 1, beds: 3, bathrooms: 3.5 });
+  assert.equal(copy.buildPropertySubtitle(villa), "Villa in Socorro, North Goa");
+  assert.equal(copy.buildPropertySpecs(villa), "8 guests · 1 bedroom · 3 beds · 3.5 bathrooms");
+  assert.equal(copy.buildPropertySubtitle(property({ public_property_type: "Villa", area: "Goa", region: "Goa" })), "Villa in Goa");
+  assert.equal(copy.buildPropertySubtitle(property()), "");
+  assert.equal(copy.buildPropertySpecs(property()), "");
+});

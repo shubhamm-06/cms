@@ -17,10 +17,13 @@ import { ShowMoreDialog } from "@/components/ui/show-more-dialog";
 const likelyClampedLength = 320;
 
 export function PropertyAbout({
+  glance,
   heading,
   paragraphs,
   tagline,
 }: {
+  /** The "At a glance" facts, shown here below `md` only; from `md` they sit under the page title. */
+  glance: string | null;
   heading: string;
   /** Description blocks in reading order; each keeps its own line breaks. */
   paragraphs: string[];
@@ -43,6 +46,7 @@ export function PropertyAbout({
   return (
     <section>
       <h2 className="mb-4 text-[21px] font-bold leading-tight tracking-[-0.01em] text-public-ink sm:text-[23px]">{heading}</h2>
+      {glance ? <p className="mb-4 text-[15px] leading-6 text-public-muted [overflow-wrap:anywhere] md:hidden">{glance}</p> : null}
       {tagline ? (
         <p className="mb-3.5 text-[16.5px] font-semibold leading-[1.6] text-public-ink sm:text-[17.5px]">{tagline}</p>
       ) : null}
