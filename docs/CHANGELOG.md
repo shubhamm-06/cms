@@ -947,3 +947,13 @@
 ## Socorro Villa Nightly Rates (2026-12-12)
 
 - Added date-based nightly estimates, rate breakdowns and WhatsApp totals for the Socorro villa; other nights use its starting price. Catalogue from prices use future rates and the Kolkata date. No database or package changes.
+
+## Property Ad Traffic Mode (2026-12-19)
+
+- `/property/[slug]` now has a focused mode for paid-click visitors (`gclid`, `gbraid`, `wbraid`, `fbclid`, or `utm_medium` of `cpc`, `ppc`, `paid`, `paid_social`, case-insensitive). It hides `List your property with us` / `Become a host`, the header and page-level `All stays` links (including the mobile menu entry) and `More stays nearby`. Logo, phone, `WhatsApp Us`, the gallery back arrow and the footer stay.
+- Detection is client-side only (`src/lib/ad-traffic.ts`): an inline script sets `data-ad-traffic` on `<html>` before first paint and stores the flag in `sessionStorage`; `AdTrafficMarker` repeats it in a layout effect for client-side navigations. Hiding is the Tailwind variant `hideOnAdTraffic`. The server page never reads `searchParams`, so caching is unchanged; hidden items stay in the server HTML. `<html>` carries `suppressHydrationWarning` for the added attribute. A paid click that lands on a non-property page is not flagged. GTM events, SQL, schema and packages are unchanged.
+
+## Property Mobile Price-First Bar (2026-12-19)
+
+- Below `md` on `/property/[slug]`, a priced property shows `From [approx.] ₹X / night` under the title and a two-row sticky bar: the price (or, once dates are chosen, the same estimated total the stay card shows) above, then WhatsApp (`Check availability`) and Call/Airbnb. One row cannot hold the price lines, that label and the call button at 360px. `Add dates for exact rate` still scrolls to the inline date picker. Tablet and desktop are unchanged.
+- The price comes from the stay card's own sources (`FromPrice`, `getStayQuote`, `src/data/property-rates.ts`) through `property-from-price-label.tsx`; `approx.` appears only for date-based rates, as on the card. Properties without a visible price keep the single-row bar. GTM events, SQL, schema and packages are unchanged.

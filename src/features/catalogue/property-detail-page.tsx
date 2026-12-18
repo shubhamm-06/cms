@@ -23,6 +23,7 @@ import { PropertyAbout } from "@/src/features/catalogue/property-about";
 import { PropertyAirbnbSection } from "@/src/features/catalogue/property-airbnb-section";
 import { areaMapQuery, PropertyAreaMap, PropertyMapFrame } from "@/src/features/catalogue/property-area-map";
 import { PropertyEnquiryCard } from "@/src/features/catalogue/property-enquiry-card";
+import { PropertyFromPriceLabel } from "@/src/features/catalogue/property-from-price-label";
 import { PropertyGallery } from "@/src/features/catalogue/property-gallery";
 import { PropertyMobileDatePicker } from "@/src/features/catalogue/property-mobile-date-picker";
 import { PropertyTestimonials } from "@/src/features/catalogue/property-testimonials";
@@ -34,6 +35,7 @@ import type {
 } from "@/src/features/catalogue/public-property-detail-data";
 import { extractIframeSrc, safeHttpUrl } from "@/src/lib/maps";
 import { getPropertySeo, quickFacts } from "@/src/lib/property-seo";
+import { hideOnAdTraffic } from "@/src/lib/ad-traffic";
 import { isAirbnbListingUrl } from "@/src/lib/validators/properties";
 import { cn } from "@/src/lib/utils/cn";
 
@@ -279,7 +281,11 @@ export function PropertyDetailPage({
     // From md, `md:block` and `md:order-none` restore the existing layout exactly.
     <div className="mx-auto flex w-full max-w-[1180px] flex-col px-4 pb-16 pt-0 sm:px-6 sm:pb-20 md:block md:px-8 md:pt-5">
       <Link
-        className="hidden min-h-11 items-center gap-1.5 rounded-md pr-2 text-[14.5px] font-semibold text-public-ink outline-none transition-colors hover:text-public-coral-hover focus-visible:ring-2 focus-visible:ring-public-coral focus-visible:ring-offset-2 md:inline-flex"
+        className={cn(
+          "hidden min-h-11 items-center gap-1.5 rounded-md pr-2 text-[14.5px] font-semibold text-public-ink outline-none transition-colors hover:text-public-coral-hover focus-visible:ring-2 focus-visible:ring-public-coral focus-visible:ring-offset-2 md:inline-flex",
+          // Paid-click visitors get no way back to the catalogue (see src/lib/ad-traffic.ts).
+          hideOnAdTraffic,
+        )}
         href="/booking"
       >
         <ArrowLeft aria-hidden="true" className="h-[18px] w-[18px] shrink-0" />
@@ -297,6 +303,19 @@ export function PropertyDetailPage({
             <ShareButton className="-mr-3 shrink-0 sm:mt-0.5" title={name} url={propertyUrl} />
           </div>
         </div>
+        {showPrice && property.starting_price != null && property.slug ? (
+          // Mobile only: the stay card carries the price from md. Same source as the card's "From" price.
+          <p className="mt-1.5 text-[16px] leading-6 text-public-ink md:hidden">
+            <PropertyFromPriceLabel
+              amountClassName="font-bold"
+              labelClassName="text-public-body"
+              pricePerNight={property.starting_price}
+              slug={property.slug}
+              unit=" / night"
+              unitClassName="text-[14px] text-public-muted"
+            />
+          </p>
+        ) : null}
         {atAGlance ? (
           <p className="mt-2 text-[15px] leading-6 text-public-body [overflow-wrap:anywhere] sm:text-[16px]">
             <span className="font-semibold">At a glance: </span>{atAGlance}

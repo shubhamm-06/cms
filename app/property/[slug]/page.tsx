@@ -3,6 +3,7 @@ import { Figtree } from "next/font/google";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { buildMarketingMetadata, siteOrigin } from "@/app/seo";
+import { AdTrafficMarker } from "@/components/home/ad-traffic-marker";
 import { PublicFooter } from "@/components/home/public-footer";
 import { GuestHeader } from "@/components/home/guest-header";
 import { PropertyDetailPage } from "@/src/features/catalogue/property-detail-page";
@@ -96,6 +97,8 @@ export default async function PropertyPage({ params }: PropertyPageProps) {
 
   return (
     <div className={`${propertyFont.variable} cms-homepage`}>
+      {/* Before the header on purpose: flags paid-click visitors before first paint. Client-side only. */}
+      <AdTrafficMarker />
       {jsonLd ? (
         <script
           dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}

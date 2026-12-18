@@ -7,6 +7,7 @@ import { FaWhatsapp } from "react-icons/fa6";
 import { HeaderLogo } from "@/components/home/public-header";
 import { ShowMoreDialog } from "@/components/ui/show-more-dialog";
 import { buildGuestHeaderWhatsAppMessage } from "@/src/features/catalogue/guest-whatsapp-message";
+import { hideOnAdTraffic } from "@/src/lib/ad-traffic";
 import { trackBookingEnquiry, trackPhoneClick, trackWhatsAppClick } from "@/src/lib/analytics";
 import { getPublicPhoneDisplay, getPublicPhoneUrl, getPublicWhatsAppUrl } from "@/src/lib/public-whatsapp";
 
@@ -39,6 +40,9 @@ const navLink = `inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-
 export function GuestHeader({ page, propertyName, propertySlug }: GuestHeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const onProperty = page === "property";
+  // Paid-click visitors on a property page get a focused header: no catalogue links, no host button.
+  // The CSS-only hide (see src/lib/ad-traffic.ts) avoids a flash and also reaches the portalled menu.
+  const adHide = onProperty ? hideOnAdTraffic : "";
   // Blog pages reuse this header but are not part of the booking funnel, so they keep whatsapp_click only.
   const enquiryPage = page === "blog" ? null : page;
   function trackHeaderWhatsApp() {
@@ -61,7 +65,7 @@ export function GuestHeader({ page, propertyName, propertySlug }: GuestHeaderPro
           <HeaderLogo nameClassName="max-[419px]:hidden" />
         </Link>
 
-        <nav aria-label="Guest navigation" className="ml-8 hidden items-center gap-1 lg:flex">
+        <nav aria-label="Guest navigation" className={`ml-8 hidden items-center gap-1 lg:flex ${adHide}`}>
           <Link
             aria-current={onProperty ? undefined : "page"}
             className={`${navLink} ${onProperty ? "font-medium" : "font-semibold"}`}
@@ -99,7 +103,7 @@ export function GuestHeader({ page, propertyName, propertySlug }: GuestHeaderPro
 
           {/* The one primary button. The white label sits on the inner span so the unlayered link colour cannot override it. */}
           <Link
-            className={`inline-flex h-11 shrink-0 items-center justify-center rounded-xl bg-public-coral px-3 shadow-[0_1px_2px_rgba(0,0,0,0.06)] transition-colors hover:bg-public-coral-hover active:scale-[0.98] sm:px-4 ${focusRing}`}
+            className={`inline-flex h-11 shrink-0 items-center justify-center rounded-xl bg-public-coral px-3 shadow-[0_1px_2px_rgba(0,0,0,0.06)] transition-colors hover:bg-public-coral-hover active:scale-[0.98] sm:px-4 ${focusRing} ${adHide}`}
             href="/property-management-goa"
           >
             <span className="whitespace-nowrap text-sm font-semibold text-white">
@@ -126,7 +130,7 @@ export function GuestHeader({ page, propertyName, propertySlug }: GuestHeaderPro
               <nav aria-label="Guest menu" className="grid gap-1">
                 <Link
                   aria-current={onProperty ? undefined : "page"}
-                  className={`flex min-h-12 items-center gap-2 rounded-xl px-3 text-[16px] hover:bg-public-hover ${onProperty ? "font-medium" : "font-semibold"} ${focusRing}`}
+                  className={`flex min-h-12 items-center gap-2 rounded-xl px-3 text-[16px] hover:bg-public-hover ${onProperty ? "font-medium" : "font-semibold"} ${focusRing} ${adHide}`}
                   href="/booking"
                   onClick={() => setMenuOpen(false)}
                 >

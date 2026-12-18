@@ -49,7 +49,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="h-full antialiased">
+    // suppressHydrationWarning: the ad-traffic script adds `data-ad-traffic` to <html> before hydration.
+    <html lang="en" className="h-full antialiased" suppressHydrationWarning>
       {gtmId ? (
         <Script id="google-tag-manager" strategy="afterInteractive">
           {`

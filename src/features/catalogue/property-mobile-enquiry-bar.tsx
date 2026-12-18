@@ -6,6 +6,7 @@ import { FaAirbnb, FaWhatsapp } from "react-icons/fa6";
 import { getPropertyEnquiryCtas } from "@/src/features/catalogue/property-enquiry-cta";
 import { usePropertyEnquiry } from "@/src/features/catalogue/property-enquiry-context";
 import { formatStayRange, meetsMinimumStay } from "@/src/features/catalogue/property-enquiry-message";
+import { PropertyFromPriceLabel } from "@/src/features/catalogue/property-from-price-label";
 import { STAY_DATES_SECTION_ID } from "@/src/features/catalogue/property-mobile-date-picker";
 import { formatMoney } from "@/src/lib/utils/money";
 import { trackAirbnbClick, trackPhoneClick } from "@/src/lib/analytics";
@@ -34,6 +35,14 @@ export function PropertyMobileEnquiryBar({
   const range = formatStayRange(enquiry.checkIn, enquiry.checkOut);
   const total = pricePerNight == null || !meetsMinimumStay(enquiry.checkIn, enquiry.checkOut, enquiry.minimumNights) ? null : getStayQuote(enquiry.propertySlug, pricePerNight, enquiry.checkIn, enquiry.checkOut)?.total ?? null;
 
+  // Below md a property with a price gets two rows: the price (or the chosen dates) on top, then WhatsApp
+  // and Call/Airbnb. One row cannot hold the price lines, "Check availability" and the call button at 360px.
+  const stacked = Boolean(whatsappUrl) && pricePerNight != null;
+  // Below md with no dates chosen the top row leads with the nightly price (the card's "From" price).
+  const priceLed = pricePerNight != null && !range;
+  // Unpriced property with an Airbnb link: no date button below 480px, WhatsApp takes the row.
+  const whatsappFillsRow = showAirbnb && total == null && !stacked;
+
   if (!whatsappUrl && !phoneHref) return null;
 
   function scrollToDates() {
@@ -46,16 +55,16 @@ export function PropertyMobileEnquiryBar({
 
   return (
     <>
-      <div aria-hidden="true" className="h-[calc(76px+env(safe-area-inset-bottom))] lg:hidden" />
+      <div aria-hidden="true" className={`${stacked ? "h-[calc(128px+env(safe-area-inset-bottom))] md:h-[calc(76px+env(safe-area-inset-bottom))]" : "h-[calc(76px+env(safe-area-inset-bottom))]"} lg:hidden`} />
       <div
         aria-label="Enquire about this stay"
         className="fixed inset-x-0 bottom-0 z-[60] border-t border-public-hairline bg-white/95 px-4 pb-[calc(12px+env(safe-area-inset-bottom))] pt-3 shadow-[0_-4px_16px_rgba(0,0,0,0.08)] backdrop-blur lg:hidden"
         role="region"
       >
-        <div className="mx-auto flex max-w-[640px] items-center gap-3">
+        <div className={`mx-auto flex max-w-[640px] items-center gap-3 ${stacked ? "max-md:flex-wrap max-md:gap-y-2.5" : ""}`}>
           {/* Below md: the chosen dates (or a prompt), which jump to the inline calendar. */}
           {whatsappUrl ? (
-            <button className={`min-w-0 flex-1 rounded-lg text-left outline-none focus-visible:ring-2 focus-visible:ring-public-coral ${total == null ? "md:hidden" : ""} ${showAirbnb && total == null ? "max-[479px]:hidden" : ""}`} onClick={scrollToDates} type="button">
+            <button className={`min-w-0 flex-1 ${stacked ? "max-md:basis-full" : ""} rounded-lg text-left outline-none focus-visible:ring-2 focus-visible:ring-public-coral ${total == null ? "md:hidden" : ""} ${whatsappFillsRow ? "max-[479px]:hidden" : ""}`} onClick={scrollToDates} type="button">
               {range ? (
                 <>
                   {total != null ? (
@@ -67,6 +76,20 @@ export function PropertyMobileEnquiryBar({
                     {total != null ? range : `${enquiry.guestCount} ${enquiry.guestCount === 1 ? "guest" : "guests"}`}
                   </span>
                 </>
+              ) : priceLed ? (
+                <>
+                  <span className="block whitespace-nowrap text-[16px] leading-5 text-public-ink">
+                    <PropertyFromPriceLabel
+                      amountClassName="font-bold"
+                      labelClassName="text-[11px] font-medium text-public-muted"
+                      pricePerNight={pricePerNight}
+                      slug={enquiry.propertySlug}
+                      unit="/night"
+                      unitClassName="text-[11px] font-medium text-public-muted"
+                    />
+                  </span>
+                  <span className="block whitespace-nowrap text-[12px] leading-4 text-public-body underline underline-offset-2">Add dates for exact rate</span>
+                </>
               ) : (
                 <>
                   <span className="block text-[15px] font-bold text-public-ink">Add dates</span>
@@ -77,12 +100,12 @@ export function PropertyMobileEnquiryBar({
           ) : null}
           {whatsappUrl ? (
             // The colour sits on the inner span: globals.css sets `a { color: inherit }` unlayered.
-            <div className={`relative ${showAirbnb && total == null ? "max-[479px]:flex-1 md:flex-1" : "md:flex-1"} shrink-0 md:shrink`}>
+            <div className={`relative ${stacked ? "max-md:min-w-0 max-md:flex-1 md:flex-1" : whatsappFillsRow ? "max-[479px]:flex-1 md:flex-1" : "md:flex-1"} shrink-0 md:shrink`}>
               <span className="pointer-events-none absolute -top-2.5 right-1.5 z-10 rounded-full border border-whatsapp bg-public-cream px-1.5 py-px text-[9.5px] font-bold uppercase leading-[14px] tracking-[0.05em] text-whatsapp-ink shadow-[0_1px_3px_rgba(0,0,0,0.15)]">
                 Best price
               </span>
               <a
-                aria-label={showAirbnb ? "Book directly on WhatsApp" : "Ask about this stay on WhatsApp"}
+                aria-label="Check availability on WhatsApp"
                 className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-whatsapp px-3.5 py-2.5 md:px-4 outline-none transition-colors hover:bg-whatsapp-hover focus-visible:ring-2 focus-visible:ring-whatsapp focus-visible:ring-offset-2"
                 href={whatsappUrl}
                 onClick={(event) => enquiry.handleWhatsAppClick(event, "property_page_mobile_bar")}
@@ -91,14 +114,8 @@ export function PropertyMobileEnquiryBar({
               >
                 <span className="inline-flex items-center gap-2 whitespace-nowrap text-[15px] font-semibold text-white md:text-[16px]">
                   <FaWhatsapp aria-hidden="true" className="h-[18px] w-[18px] shrink-0" />
-                  {showAirbnb ? (
-                    <>
-                      <span className="md:hidden">WhatsApp</span>
-                      <span className="hidden md:inline">Book directly on WhatsApp</span>
-                    </>
-                  ) : (
-                    <><span className="min-[400px]:hidden">WhatsApp</span><span className="hidden min-[400px]:inline">Ask about this stay</span></>
-                  )}
+                  <span className="md:hidden">Check availability</span>
+                  <span className="hidden md:inline">{showAirbnb ? "Book directly on WhatsApp" : "Ask about this stay"}</span>
                 </span>
               </a>
             </div>
@@ -118,7 +135,7 @@ export function PropertyMobileEnquiryBar({
                 <span className="inline-flex text-airbnb-red">
                   <FaAirbnb aria-hidden="true" className="h-[18px] w-[18px] shrink-0" />
                 </span>
-                <span className={total != null ? "hidden min-[480px]:inline md:hidden" : "md:hidden"}>Airbnb reviews</span>
+                <span className="hidden min-[400px]:inline md:hidden">Airbnb reviews</span>
                 <span className="hidden md:inline">See Airbnb reviews</span>
               </span>
             </a>

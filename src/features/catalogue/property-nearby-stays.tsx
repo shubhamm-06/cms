@@ -5,6 +5,7 @@ import { nearbyStayMeta, pickNearbyStays } from "@/src/features/catalogue/nearby
 import { NearbyStaysPager } from "@/src/features/catalogue/nearby-stays-pager";
 import { loadPublicCatalogue, type CatalogueProperty } from "@/src/features/catalogue/public-catalogue-data";
 import type { PropertyDetail } from "@/src/features/catalogue/public-property-detail-data";
+import { hideOnAdTraffic } from "@/src/lib/ad-traffic";
 import { getPropertyImageUrl } from "@/src/lib/utils/property-image-url";
 
 /**
@@ -63,7 +64,8 @@ export async function PropertyNearbyStays({ property }: { property: PropertyDeta
   return (
     <section
       aria-labelledby={headingId}
-      className="mt-12 border-t border-public-hairline pt-10 max-md:order-last sm:mt-14 sm:pt-12"
+      // Hidden for paid-click visitors (src/lib/ad-traffic.ts); it stays in the server HTML for crawlers.
+      className={`mt-12 border-t border-public-hairline pt-10 max-md:order-last sm:mt-14 sm:pt-12 ${hideOnAdTraffic}`}
     >
       <div className="flex items-center justify-between gap-4">
         {/* Same size as the page's other section headings (SectionHeading in property-detail-page). */}
