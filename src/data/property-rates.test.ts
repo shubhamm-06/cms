@@ -2,6 +2,15 @@
 import test from "node:test";
 import { getFromPrice, getStayQuote, hasRates } from "./property-rates.ts";
 
+test("booked nights exclude stays but allow checkout on the first blocked date", () => {
+  const slug = "3bhk-private-pool-villa-socorro-north-goa";
+  assert.ok(getStayQuote(slug, 10000, "2026-12-22", "2026-12-23"));
+  assert.ok(getStayQuote(slug, 10000, "2026-12-26", "2026-12-27"));
+  assert.equal(getStayQuote(slug, 10000, "2026-12-22", "2026-12-26"), null);
+  assert.equal(getStayQuote(slug, 10000, "2026-12-25", "2026-12-26"), null);
+  assert.ok(getStayQuote("another-property", 10000, "2026-12-22", "2026-12-26"));
+});
+
 const slug = "3bhk-private-pool-villa-socorro-north-goa";
 test("quotes nights across rate periods and years", () => {
   assert.deepEqual(getStayQuote(slug, 15000, "2026-12-30", "2027-01-02"), { total: 100000, breakdown: [{ rate: 30000, nights: 1 }, { rate: 35000, nights: 2 }] });

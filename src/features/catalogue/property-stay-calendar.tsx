@@ -1,9 +1,10 @@
 "use client";
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { hasBlockedNight } from "@/src/data/property-rates";
 import { useState, useSyncExternalStore } from "react";
 import { usePropertyEnquiry } from "@/src/features/catalogue/property-enquiry-context";
-import { countNights, isCheckoutTooSoon, parseDateInputValue, toDateInputValue } from "@/src/features/catalogue/property-enquiry-message";
+import { addOneDay, countNights, isCheckoutTooSoon, parseDateInputValue, toDateInputValue } from "@/src/features/catalogue/property-enquiry-message";
 import { cn } from "@/src/lib/utils/cn";
 
 const weekdays = ["S", "M", "T", "W", "T", "F", "S"];
@@ -36,7 +37,7 @@ function longDate(value: string) {
 }
 
 export function PropertyStayCalendar({ onComplete, headingId }: { onComplete?: () => void; headingId?: string }) {
-  const { checkIn, checkOut, minimumNights, setCheckIn, setCheckOut } = usePropertyEnquiry();
+  const { checkIn, checkOut, minimumNights, propertySlug, setCheckIn, setCheckOut } = usePropertyEnquiry();
   const today = useToday();
   const [monthOffset, setMonthOffset] = useState(() => {
     const start = parseDateInputValue(checkIn);
@@ -49,6 +50,7 @@ export function PropertyStayCalendar({ onComplete, headingId }: { onComplete?: (
   const heading = !checkIn ? "Select check-in date" : !checkOut ? "Select check-out date" : nights ? `${nights} ${nights === 1 ? "night" : "nights"}` : "Select your dates";
   const subline = checkIn && checkOut ? `${longDate(checkIn)} to ${longDate(checkOut)}` : checkIn ? `Check-in ${longDate(checkIn)}` : "Add your travel dates to ask about availability";
   function pick(day: string) {
+    if (checkIn && !checkOut && day > checkIn ? hasBlockedNight(propertySlug, checkIn, day) : hasBlockedNight(propertySlug, day, addOneDay(day))) return;
     if (checkIn && !checkOut && isCheckoutTooSoon(checkIn, day, minimumNights)) return;
     if (!checkIn || checkOut || day <= checkIn) { setCheckIn(day); setCheckOut(""); return; }
     setCheckOut(day);
@@ -96,7 +98,7 @@ export function PropertyStayCalendar({ onComplete, headingId }: { onComplete?: (
                 ? monthCells(first).map((day, index) => {
                     if (!day) return <span key={`blank-${index}`} />;
                     const past = day < today;
-                    const unavailable = past || Boolean(checkIn && !checkOut && isCheckoutTooSoon(checkIn, day, minimumNights));
+                    const unavailable = past || Boolean(checkIn && !checkOut && isCheckoutTooSoon(checkIn, day, minimumNights)) || (checkIn && !checkOut && day > checkIn ? hasBlockedNight(propertySlug, checkIn, day) : hasBlockedNight(propertySlug, day, addOneDay(day)));
                     const isStart = day === checkIn;
                     const isEnd = day === checkOut;
                     const inRange = Boolean(checkIn && checkOut && day > checkIn && day < checkOut);

@@ -86,5 +86,7 @@ test("minimum nights disable short check-outs and prevent prefilled stays", () =
   const args = { checkIn, checkOut: "2026-12-13", guestCount: 2, propertyName: "Villa", propertyUrl: "https://x/p", propertySlug: "3bhk-private-pool-villa-socorro-north-goa", pricePerNight: 15000, minimumNights: 2 };
   assert.doesNotMatch(buildStayEnquiryMessage(args), /Check-in:|Estimated total/);
   assert.match(buildStayEnquiryMessage({ ...args, checkOut: "2026-12-14" }), /Estimated total: approx\. ₹24,000\./);
-  assert.match(buildStayEnquiryMessage({ ...args, checkOut: "2027-01-03" }), /Estimated total: approx\. ₹4,21,000\./);
+  assert.doesNotMatch(buildStayEnquiryMessage({ ...args, checkOut: "2027-01-03" }), /Check-in:|Estimated total/);
+  assert.equal(validateStayDates("2026-12-22", "2026-12-23", checkIn, null, args.propertySlug), null);
+  assert.equal(validateStayDates("2026-12-22", "2026-12-26", checkIn, null, args.propertySlug)?.message, "Those dates include unavailable nights.");
 });

@@ -1,4 +1,4 @@
-import { getStayQuote, hasRates } from "../../data/property-rates.ts";
+import { getStayQuote, hasBlockedNight, hasRates } from "../../data/property-rates.ts";
 
 /** Local calendar dates, shared by the stay card and sticky enquiry bar. */
 export function toDateInputValue(date: Date) {
@@ -18,7 +18,7 @@ export function addOneDay(value: string) {
   return toDateInputValue(date);
 }
 
-export function validateStayDates(checkIn: string, checkOut: string, today = toDateInputValue(new Date()), minimumNights: number | null = null) {
+export function validateStayDates(checkIn: string, checkOut: string, today = toDateInputValue(new Date()), minimumNights: number | null = null, propertySlug = "") {
   if (!checkIn || !checkOut) {
     return { field: !checkIn ? "check-in" : "check-out", message: "Select check-in and check-out dates to ask about this stay." } as const;
   }
@@ -26,6 +26,7 @@ export function validateStayDates(checkIn: string, checkOut: string, today = toD
   if (!parseDateInputValue(checkOut)) return { field: "check-out", message: "Select a valid check-out date." } as const;
   if (checkIn < today) return { field: "check-in", message: "Check-in cannot be in the past." } as const;
   if (checkOut <= checkIn) return { field: "check-out", message: "Check-out must be after check-in." } as const;
+  if (hasBlockedNight(propertySlug, checkIn, checkOut)) return { field: "check-out", message: "Those dates include unavailable nights." } as const;
   if (!meetsMinimumStay(checkIn, checkOut, minimumNights)) return { field: "check-out", message: `Minimum ${minimumNights} ${minimumNights === 1 ? "night" : "nights"}.` } as const;
   return null;
 }
@@ -88,7 +89,7 @@ export function buildStayEnquiryMessage({
   pricePerNight?: number | null;
   minimumNights?: number | null;
 }) {
-  if (!parseDateInputValue(checkIn) || !parseDateInputValue(checkOut) || (minimumNights != null && !meetsMinimumStay(checkIn, checkOut, minimumNights))) {
+  if (!parseDateInputValue(checkIn) || !parseDateInputValue(checkOut) || (propertySlug && hasBlockedNight(propertySlug, checkIn, checkOut)) || (minimumNights != null && !meetsMinimumStay(checkIn, checkOut, minimumNights))) {
     return `Hi, I'd like to ask about ${propertyName}.\n\nProperty: ${propertyUrl}`;
   }
   const nights = countNights(checkIn, checkOut) ?? 0;

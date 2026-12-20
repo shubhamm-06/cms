@@ -1,3 +1,11 @@
+const blockedDates: Record<string, string[]> = {
+  "3bhk-private-pool-villa-socorro-north-goa": ["2026-12-23", "2026-12-24", "2026-12-25"],
+};
+
+export function hasBlockedNight(slug: string, checkIn: string, checkOut: string) {
+  return (blockedDates[slug] ?? []).some((day) => checkIn <= day && day < checkOut);
+}
+
 const rates: Record<string, { start: string; end: string; rate: number }[]> = {
   "3bhk-private-pool-villa-socorro-north-goa": [
     { start: "2026-12-12", end: "2026-12-17", rate: 12000 },
@@ -23,7 +31,7 @@ function validDate(value: string) {
 
 /** Checkout is exclusive. Invalid or incomplete stays have no quote. */
 export function getStayQuote(slug: string, base: number, checkIn: string, checkOut: string) {
-  if (!validDate(checkIn) || !validDate(checkOut) || checkOut <= checkIn) return null;
+  if (!validDate(checkIn) || !validDate(checkOut) || checkOut <= checkIn || hasBlockedNight(slug, checkIn, checkOut)) return null;
   const breakdown: { rate: number; nights: number }[] = [];
   let total = 0;
   for (let day = Date.parse(`${checkIn}T00:00:00Z`), end = Date.parse(`${checkOut}T00:00:00Z`); day < end; day += 86400000) {

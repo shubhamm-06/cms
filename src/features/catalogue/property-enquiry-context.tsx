@@ -34,12 +34,12 @@ export function PropertyEnquiryProvider({ children, maxGuests, propertyName, pro
   const [checkOut, setCheckOut] = useState("");
   const [guestCount, setGuestCount] = useState(Math.min(2, maxGuests && maxGuests > 0 ? maxGuests : 10));
   const [attempted, setAttempted] = useState(false);
-  const error = attempted ? validateStayDates(checkIn, checkOut, undefined, minimumNights) : null;
+  const error = attempted ? validateStayDates(checkIn, checkOut, undefined, minimumNights, propertySlug) : null;
   const whatsappUrl = getPublicWhatsAppUrl(buildStayEnquiryMessage({ checkIn, checkOut, guestCount, propertyName, propertyUrl, propertySlug, pricePerNight, minimumNights }));
 
   function handleWhatsAppClick(event: MouseEvent<HTMLAnchorElement>, location: string) {
     const ctaLocation = location === "property_page_enquiry_card" ? "stay_card" : location === "property_page_mobile_bar" ? "sticky_bar" : location === "property_page_direct_booking" ? "better_rate_cta" : null;
-    const validation = validateStayDates(checkIn, checkOut, toDateInputValue(new Date()), minimumNights);
+    const validation = validateStayDates(checkIn, checkOut, toDateInputValue(new Date()), minimumNights, propertySlug);
     if (validation) {
       event.preventDefault();
       setAttempted(true);
