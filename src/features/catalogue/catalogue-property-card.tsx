@@ -3,8 +3,7 @@ import Link from "next/link";
 import { ArrowRight, Bath, BedDouble, Footprints, House, Users, Waves } from "lucide-react";
 import type { CatalogueProperty } from "@/src/features/catalogue/public-catalogue-data";
 import { CardImageCarousel } from "@/src/features/catalogue/card-image-carousel";
-import { FromPrice } from "@/src/features/catalogue/property-from-price";
-import { hasRates } from "@/src/data/property-rates";
+import { CataloguePrice } from "@/src/features/catalogue/property-from-price";
 import { getPropertyImageUrl } from "@/src/lib/utils/property-image-url";
 
 function locationLine(property: CatalogueProperty) {
@@ -138,12 +137,7 @@ export function CataloguePropertyCard({ property }: { property: CataloguePropert
         <div className="mt-auto flex flex-wrap items-end justify-between gap-x-3 gap-y-3 border-t border-[#f2ede9] pt-3.5">
           <div className="min-w-0">
             {showPrice && property.starting_price != null ? (
-              <>
-                <div className="text-[17px] font-extrabold leading-tight tracking-[-0.01em] text-[#222222]">
-                  From {hasRates(property.slug) && "approx. "}<FromPrice base={property.starting_price} slug={property.slug} />
-                </div>
-                <div className="text-[12.5px] leading-5 text-[#717171]">per night</div>
-              </>
+              <CataloguePrice base={property.starting_price} slug={property.slug} />
             ) : null}
             {property.price_note ? (
               <div className="mt-0.5 text-[11.5px] leading-4 text-[#717171]">

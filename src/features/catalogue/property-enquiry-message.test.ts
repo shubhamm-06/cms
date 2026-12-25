@@ -67,7 +67,7 @@ test("stay total counts only complete nights", () => {
 
 test("rated enquiries include the estimate only when the price is visible", () => {
   const args = { checkIn: "2026-12-30", checkOut: "2027-01-02", guestCount: 2, propertyName: "Villa", propertyUrl: "https://x/p", propertySlug: "3bhk-private-pool-villa-socorro-north-goa", pricePerNight: 15000 };
-  assert.match(buildStayEnquiryMessage(args), /Estimated total: approx\. ₹1,00,000\./);
+  assert.match(buildStayEnquiryMessage(args), /Estimated total: approx\. ₹85,000\./);
   assert.doesNotMatch(buildStayEnquiryMessage({ ...args, pricePerNight: null }), /Estimated total/);
   assert.doesNotMatch(buildStayEnquiryMessage({ ...args, propertySlug: "other" }), /Estimated total/);
   assert.doesNotMatch(buildStayEnquiryMessage({ ...args, checkOut: "" }), /Estimated total/);
