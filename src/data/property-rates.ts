@@ -1,7 +1,7 @@
 const socorroVilla = "3bhk-private-pool-villa-socorro-north-goa";
 
 const blockedDates: Record<string, string[]> = {
-  [socorroVilla]: ["2026-12-23", "2026-12-24", "2026-12-25"],
+  [socorroVilla]: ["2026-12-23", "2026-12-24", "2026-12-25", "2026-12-26", "2026-12-27", "2026-12-28", "2026-12-29", "2026-12-30", "2026-12-31", "2027-01-01", "2027-01-02", "2027-01-03"],
 };
 
 export function hasBlockedNight(slug: string, checkIn: string, checkOut: string) {
